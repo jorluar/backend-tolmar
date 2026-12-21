@@ -5,7 +5,7 @@ const mysql = require('mysql2');
 
 const vhost = 'mysql.railway.internal';
 const vuser = 'root';
-const vpasw = 'NGcFcxBFVITrMJjCtxPIfMjzZjklbSlm';
+const vpasw = 'oZwrpbWMwOmqZWKLonBpzZxDcLyldoiC';
 const vnamedb = 'railway';
 const vport = '3306';
 
