@@ -46,5 +46,17 @@ module.exports = pool;
     password: '',
     database: 'db_pos_marquez',
     port: 3306
+
+    host: 'altaria.proxy.rlwy.net',
+    user: 'root',
+    password: '',
+    database: 'railway',
+    port: 43025
+
+    host: vhost,
+    user: vuser,
+    password: vpasw,
+    database: vnamedb,
+    port: vport
  * 
  */

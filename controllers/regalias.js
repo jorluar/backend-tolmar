@@ -11,7 +11,7 @@ const controller = {
         let nwpuntos = puntosAcum - totpuntoscanje;
         
         const query = `
-            INSERT INTO fc_regalias (fcrg_fecha, fcrg_fecha_mod, fcrg_usuario_mod, fcrg_total_puntos, fcrg_total_regalia, fccl_id, fcus_id) VALUES (NOW(), NOW(), ?, ?, ?, ?, ?);
+            INSERT INTO fc_regalias (fcrg_fecha, fcrg_fecha_mod, fcrg_usuario_mod, fcrg_total_puntos, fcrg_total_regalia, fccl_id, fcus_id) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, ?);
         `;
 
         const queryd = `
@@ -76,7 +76,7 @@ const controller = {
         //-- Crear objeto de regalía de productos
         const {fcprg_valor_puntos, fcprg_estado, fcpr_id, fcus_id} = params;
         const query = `
-            INSERT INTO fc_productos_regalia (fcprg_valor_puntos, fcprg_estado, fcprg_fecha_crea, fcprg_fecha_mod, fcprg_usuario_mod, fcpr_id, fcus_id) VALUES (?, ?, NOW(), NOW(), ?, ?, ?);
+            INSERT INTO fc_productos_regalia (fcprg_valor_puntos, fcprg_estado, fcprg_fecha_crea, fcprg_fecha_mod, fcprg_usuario_mod, fcpr_id, fcus_id) VALUES (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);
         `;
         mysqlConnection.query(query, [fcprg_valor_puntos, fcprg_estado, fcus_id, fcpr_id, fcus_id], (err, rows)=>{
             if(err){
@@ -116,7 +116,7 @@ const controller = {
                         })  
                     }
                     const query = `
-                        INSERT INTO fc_regalias (fcrg_fecha, fcrg_cantidad, fcrg_fecha_mod, fcrg_usuario_mod, fcprg_id, fcus_id) VALUES (NOW(), ?, NOW(), ?, ?, ?);
+                        INSERT INTO fc_regalias (fcrg_fecha, fcrg_cantidad, fcrg_fecha_mod, fcrg_usuario_mod, fcprg_id, fcus_id) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);
                     `;
                     dataRegalia.forEach((detReg) => {
                         mysqlConnection.query(query, [detReg.fcrg_cantidad, detReg.fcus_id, detReg.fcprg_id, detReg.fcus_id], (err, rows)=>{
@@ -159,7 +159,7 @@ const controller = {
                 //-- Si existe -- //
                 const {fcprg_valor_puntos, fcprg_estado, fcpr_id, fcus_id, fcprg_id} = params;
                 const query = `
-                    UPDATE fc_productos_regalia SET fcprg_valor_puntos=?, fcprg_estado=?, fcprg_fecha_mod=NOW(), fcpr_id=?, fcprg_usuario_mod=? WHERE fcprg_id=?;
+                    UPDATE fc_productos_regalia SET fcprg_valor_puntos=?, fcprg_estado=?, fcprg_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcpr_id=?, fcprg_usuario_mod=? WHERE fcprg_id=?;
                 `;
                 //--Actualizar información del compra--//
                 mysqlConnection.query(query, [fcprg_valor_puntos, fcprg_estado, fcpr_id, fcus_id, fcprg_id], (err, rowsup)=>{

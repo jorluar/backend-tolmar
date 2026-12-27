@@ -21,7 +21,7 @@ const controller = {
 			//-- Crear objeto de tipo de ingreso
             const {fcti_nombre, fcti_estado, fcus_id} = params;
             const query = `
-                INSERT INTO fc_tipo_ingreso (fcti_nombre, fcti_estado, fcti_fecha_crea, fcti_fecha_mod, fcti_usuario_mod, fcus_id) VALUES (?, ?, NOW(), NOW(), ?, ?);
+                INSERT INTO fc_tipo_ingreso (fcti_nombre, fcti_estado, fcti_fecha_crea, fcti_fecha_mod, fcti_usuario_mod, fcus_id) VALUES (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);
             `;
             mysqlConnection.query(query, [fcti_nombre, fcti_estado, fcus_id, fcus_id], (err, rows)=>{
                 if(err){
@@ -70,7 +70,7 @@ const controller = {
                     //-- Crear objeto de tipo de ingreso
                     const {fcti_nombre, fcti_estado, fcus_id, fcti_id} = params;
                     const query = `
-                        UPDATE fc_tipo_ingreso SET fcti_nombre=?, fcti_estado=?, fcti_fecha_mod=NOW(), fcti_usuario_mod=? WHERE fcti_id=?;
+                        UPDATE fc_tipo_ingreso SET fcti_nombre=?, fcti_estado=?, fcti_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcti_usuario_mod=? WHERE fcti_id=?;
                     `;
                     //--Actualizar información del tipo de ingreso--//
                     mysqlConnection.query(query, [fcti_nombre, fcti_estado, fcus_id, fcti_id], (err, rows)=>{

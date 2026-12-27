@@ -8,7 +8,7 @@ const controller = {
 		const dataPermisos = req.body
 
         dataPermisos.forEach((permiso) => {
-            mysqlConnection.query('INSERT INTO fc_detalle_asig_permisos_usuarios (fcpu_estado, fcus_id, fcpe_id, fcpu_fecha_crea, fcpu_fecha_mod, fcpu_usuario_mod, fcpu_usuario_crea) VALUES (?, ?, ?, NOW(), NOW(), ?, ?);', [permiso.estado, permiso.iduser, permiso.id, permiso.usuario, permiso.usuario], (err, rows)=>{
+            mysqlConnection.query('INSERT INTO fc_detalle_asig_permisos_usuarios (fcpu_estado, fcus_id, fcpe_id, fcpu_fecha_crea, fcpu_fecha_mod, fcpu_usuario_mod, fcpu_usuario_crea) VALUES (?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);', [permiso.estado, permiso.iduser, permiso.id, permiso.usuario, permiso.usuario], (err, rows)=>{
                 if(err){
                     return res.status(500).send({
                         status: "Error",
@@ -75,7 +75,7 @@ const controller = {
         let idpr = req.params.id;
         let idus = req.params.idu;
         //--Actualizar información del permiso--//
-        mysqlConnection.query("Update fc_detalle_asig_permisos_usuarios Set fcpu_estado='Habilitado', fcpu_fecha_mod=NOW(), fcpu_usuario_mod=? Where fcpu_id=?;", [idus, idpr], (err, rows)=>{
+        mysqlConnection.query("Update fc_detalle_asig_permisos_usuarios Set fcpu_estado='Habilitado', fcpu_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcpu_usuario_mod=? Where fcpu_id=?;", [idus, idpr], (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",
@@ -93,7 +93,7 @@ const controller = {
         let idpr = req.params.id;
         let idus = req.params.idu;
         //--Actualizar información del permiso--//
-        mysqlConnection.query("Update fc_detalle_asig_permisos_usuarios Set fcpu_estado='Deshabilitado', fcpu_fecha_mod=NOW(), fcpu_usuario_mod=? Where fcpu_id=?;", [idus, idpr], (err, rows)=>{
+        mysqlConnection.query("Update fc_detalle_asig_permisos_usuarios Set fcpu_estado='Deshabilitado', fcpu_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcpu_usuario_mod=? Where fcpu_id=?;", [idus, idpr], (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",
@@ -150,7 +150,7 @@ const controller = {
                     //-- Crear objeto de permiso
                     const {fcpu_estado, fcus_id, fcpe_id, fcpu_id} = params;
                     const query = `
-                        UPDATE fc_detalle_asig_permisos_usuarios SET fcpu_estado=?, fcus_id=?, fcpe_id=?, fcpu_fecha_mod=NOW() WHERE fcpu_id=?;
+                        UPDATE fc_detalle_asig_permisos_usuarios SET fcpu_estado=?, fcus_id=?, fcpe_id=?, fcpu_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcpu_id=?;
                     `;
                     //--Actualizar información del permiso--//
                     mysqlConnection.query(query, [fcpu_estado, fcus_id, fcpe_id, fcpu_id], (err, rows)=>{

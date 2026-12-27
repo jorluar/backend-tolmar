@@ -38,7 +38,7 @@ const controller = {
             //-- Crear objeto de usuario
             const {fcus_nombre, fcus_correo, fcus_estado, fcem_id, usuario} = params;
             const query = `
-                INSERT INTO fc_usuarios (fcus_nombre, fcus_contrasena, fcus_icon, fcus_correo, fcus_estado, fcus_valid_contrasena, fcus_fecha_crea, fcus_usuario_crea, fcus_fecha_mod, fcus_usuario_mod, fcem_id) VALUES (?, '123456', 'avatar.jpg', ?, ?, 0, NOW(), ?, NOW(), ?, ?);
+                INSERT INTO fc_usuarios (fcus_nombre, fcus_contrasena, fcus_icon, fcus_correo, fcus_estado, fcus_valid_contrasena, fcus_fecha_crea, fcus_usuario_crea, fcus_fecha_mod, fcus_usuario_mod, fcem_id) VALUES (?, '123456', 'avatar.jpg', ?, ?, 0, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);
             `;
             //--Comprobar si nuevo usuario existe en base de datos--//
             mysqlConnection.query("SELECT * FROM fc_usuarios WHERE fcus_nombre = '"+params.fcus_nombre+"';", (err, rows)=>{
@@ -135,7 +135,7 @@ const controller = {
                                     if(check){
                                         //--Contraseña si cambio--//
                                         query = `
-                                            UPDATE fc_usuarios SET fcus_nombre=?, fcus_contrasena=?, fcus_estado=?, fcus_fecha_mod=NOW(), fcus_usuario_mod=? WHERE fcus_id=?;
+                                            UPDATE fc_usuarios SET fcus_nombre=?, fcus_contrasena=?, fcus_estado=?, fcus_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcus_usuario_mod=? WHERE fcus_id=?;
                                         `;
                                         //--Encriptar nueva contraseña
                                         bcrypt.hash(fcus_contrasena, saltRounds).then(function(hash) {
@@ -165,7 +165,7 @@ const controller = {
                             }else{
                                 //--Contraseña no cambio--//
                                 query = `
-                                    UPDATE fc_usuarios SET fcus_nombre=?, fcus_estado=?, fcus_porc_desc=?, fcus_fecha_mod=NOW(), fcus_usuario_mod=? WHERE fcus_id=?;
+                                    UPDATE fc_usuarios SET fcus_nombre=?, fcus_estado=?, fcus_porc_desc=?, fcus_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcus_usuario_mod=? WHERE fcus_id=?;
                                 `;
                                 //--Actualizar información del usuario--//
                                 mysqlConnection.query(query, [fcus_nombre, fcus_estado, fcus_porc_desc, usuario, fcus_id], (err, rows)=>{
@@ -263,7 +263,7 @@ const controller = {
                             });
                         }else{
                             const query = `
-                                UPDATE fc_usuarios SET fcus_contrasena=?, fcus_valid_contrasena=1, fcus_fecha_mod=NOW() WHERE fcus_id=?;
+                                UPDATE fc_usuarios SET fcus_contrasena=?, fcus_valid_contrasena=1, fcus_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcus_id=?;
                             `;
                             //--Se cambia la contraseña de inicio, se procede a encriptar--
                             bcrypt.hash(params.fcus_nwcontrasena, saltRounds).then(function(hash) {
@@ -293,7 +293,7 @@ const controller = {
                                 if(params.codigo == vcodigo){
                                     //--Codigo enviado por el usuario es correcto se procede a encriptar y actualizar la nueva contraseña
                                     const query = `
-                                        UPDATE fc_usuarios SET fcus_fecha_mod=NOW(), fcus_contrasena=?, fcus_codigo='' WHERE fcus_id=?;
+                                        UPDATE fc_usuarios SET fcus_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcus_contrasena=?, fcus_codigo='' WHERE fcus_id=?;
                                     `;
                                     bcrypt.hash(params.fcus_nwcontrasena, saltRounds).then(function(hash) {
                                         //--Actualizar información del usuario--//
@@ -428,7 +428,7 @@ const controller = {
                 cfecha = yy +'-'+vm+'-'+vd + ' '+hh+':'+min+':'+ss+':'+ms;
 
                 const query = `
-                    UPDATE fc_usuarios SET fcus_fecha_mod=NOW(), fcus_contrasena=?, fcus_valid_contrasena=1 WHERE fcus_id=?;
+                    UPDATE fc_usuarios SET fcus_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcus_contrasena=?, fcus_valid_contrasena=1 WHERE fcus_id=?;
                 `;
                 bcrypt.hash(cfecha, saltRounds).then(function(hash) {
                     let nwpass = hash.substring(7, 17);
@@ -515,7 +515,7 @@ const controller = {
 
                         cfecha = yy +'-'+vm+'-'+vd + ' '+hh+':'+min+':'+ss+':'+ms;
 
-                        const query = " UPDATE fc_usuarios SET fcus_codigo=?, fcus_fecha_mod=NOW() WHERE fcus_correo=?;";
+                        const query = " UPDATE fc_usuarios SET fcus_codigo=?, fcus_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcus_correo=?;";
                        
                         bcrypt.hash(cfecha, saltRounds).then(function(hash) {
                             let nwpass = hash.substring(7, 17);
@@ -619,7 +619,7 @@ const controller = {
 
                         cfecha = yy +'-'+vm+'-'+vd + ' '+hh+':'+min+':'+ss+':'+ms;
 
-                        const query = " UPDATE fc_usuarios SET fcus_contrasena=?, fcus_valid_contrasena=2, fcus_fecha_mod=NOW() WHERE fcus_correo=?;";
+                        const query = " UPDATE fc_usuarios SET fcus_contrasena=?, fcus_valid_contrasena=2, fcus_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcus_correo=?;";
                        
                         bcrypt.hash(cfecha, saltRounds).then(function(hash) {
                             let nwpass = hash.substring(7, 17);
@@ -685,7 +685,7 @@ const controller = {
         //--Cambiar nombre de imagen subida al servidor con el numero de identidad del usuario--//
         let nwname = saveImage(idImage, fileImage)
 
-         mysqlConnection.query('Update fc_usuarios Set fcus_icon=?, fcus_fecha_mod=NOW() Where fcus_id=?;',[nwname, idusuario], (err, rows)=>{
+         mysqlConnection.query('Update fc_usuarios Set fcus_icon=?, fcus_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcus_id=?;',[nwname, idusuario], (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",

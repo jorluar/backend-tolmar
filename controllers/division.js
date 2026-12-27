@@ -21,7 +21,7 @@ const controller = {
 			//-- Crear objeto de división
             const {fcds_codigo, fcds_nombre, fcds_estado, fcus_id} = params;
             const query = `
-                INSERT INTO fc_divisiones (fcds_codigo, fcds_nombre, fcds_estado, fcds_fecha_crea, fcds_fecha_mod, fcds_usuario_mod, fcus_id) VALUES (?, ?, ?, NOW(), NOW(), ?, ?);
+                INSERT INTO fc_divisiones (fcds_codigo, fcds_nombre, fcds_estado, fcds_fecha_crea, fcds_fecha_mod, fcds_usuario_mod, fcus_id) VALUES (?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);
             `;
             mysqlConnection.query(query, [fcds_codigo, fcds_nombre, fcds_estado, fcus_id, fcus_id], (err, rows)=>{
                 if(err){
@@ -71,7 +71,7 @@ const controller = {
                     //-- Crear objeto de división
                     const {fcds_codigo, fcds_nombre, fcds_estado, fcus_id, fcds_id} = params;
                     const query = `
-                        UPDATE fc_divisiones SET fcds_codigo=?, fcds_nombre=?, fcds_estado=?, fcds_fecha_mod=NOW(), fcds_usuario_mod=? WHERE fcds_id=?;
+                        UPDATE fc_divisiones SET fcds_codigo=?, fcds_nombre=?, fcds_estado=?, fcds_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcds_usuario_mod=? WHERE fcds_id=?;
                     `;
                     //--Actualizar información dla división--//
                     mysqlConnection.query(query, [fcds_codigo, fcds_nombre, fcds_estado, fcus_id, fcds_id], (err, rows)=>{

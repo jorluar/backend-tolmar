@@ -21,10 +21,10 @@ const controller = {
 			//-- Crear objeto de ajuste de inventario
             const {fcaj_fecha, fcaj_tipo, fcaj_justificacion, fcaj_cantidad, fcpr_id, fcal_id, fcus_id, fcaj_precioc, fcaj_preciov, fcaj_signo} = params;
             const query = `
-                INSERT INTO fc_ajustes_inventario (fcaj_fecha, fcaj_tipo, fcaj_justificacion, fcaj_cantidad, fcaj_fecha_crea, fcaj_fecha_mod, fcpr_id, fcal_id, fcus_id) VALUES (?, ?, ?, ?, NOW(), NOW(), ?, ?, ?);
+                INSERT INTO fc_ajustes_inventario (fcaj_fecha, fcaj_tipo, fcaj_justificacion, fcaj_cantidad, fcaj_fecha_crea, fcaj_fecha_mod, fcpr_id, fcal_id, fcus_id) VALUES (?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);
             `;
             const queryk = `
-                INSERT INTO fc_kardex (fckx_tipo, fckx_signo, fckx_fecha, fckx_cantidad, fckx_precio_costo, fckx_precio_venta, fckx_id_trc, fckx_fecha_mod, fcpr_id, fcal_id, fcus_id) VALUES (?, ?, NOW(), ?, ?, ?, ?, NOW(), ?, ?, ?);
+                INSERT INTO fc_kardex (fckx_tipo, fckx_signo, fckx_fecha, fckx_cantidad, fckx_precio_costo, fckx_precio_venta, fckx_id_trc, fckx_fecha_mod, fcpr_id, fcal_id, fcus_id) VALUES (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);
             `;
             mysqlConnection.query(query, [fcaj_fecha, fcaj_tipo, fcaj_justificacion, fcaj_cantidad, fcpr_id, fcal_id, fcus_id], (err, rows)=>{
                 if(err){
@@ -57,7 +57,7 @@ const controller = {
                         //--Recorrer totales por almacén--
                         rowstk.forEach((rowp) => {
                             // Actualizar stock por almacen y producto //
-                            mysqlConnection.query("Update fc_det_prod_almacen Set fcpa_cantidad=?, fcpa_fecha_mod=NOW() Where fcpr_id=? and fcal_id=?;", [rowp.stock, fcpr_id, rowp.idalm], (err, rowspa)=>{
+                            mysqlConnection.query("Update fc_det_prod_almacen Set fcpa_cantidad=?, fcpa_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcpr_id=? and fcal_id=?;", [rowp.stock, fcpr_id, rowp.idalm], (err, rowspa)=>{
                                 if(err){
                                     return res.status(500).send({
                                         status: "Error",

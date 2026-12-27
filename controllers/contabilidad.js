@@ -11,7 +11,7 @@ const controller = {
         //-- Crear objeto de ingreso/gasto
         const {fces_fecha, fces_tipo, fces_descripcion, fces_monto, fces_no_factura, fces_proveedor, fcem_id, fcus_id} = params;
         const query = `
-            INSERT INTO fc_ingresos_gastos (fces_fecha, fces_tipo, fces_descripcion, fces_monto, fces_no_factura, fces_proveedor, fcem_id, fces_fecha_crea, fces_fecha_mod, fcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW(), ?);
+            INSERT INTO fc_ingresos_gastos (fces_fecha, fces_tipo, fces_descripcion, fces_monto, fces_no_factura, fces_proveedor, fcem_id, fces_fecha_crea, fces_fecha_mod, fcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?);
         `;
         mysqlConnection.query(query, [fces_fecha, fces_tipo, fces_descripcion, fces_monto, fces_no_factura, fces_proveedor, fcem_id, fcus_id], (err, rows)=>{
             if(err){
@@ -45,7 +45,7 @@ const controller = {
                 //-- Crear objeto de ingreso/gasto
                 const {fces_id, fces_fecha, fces_tipo, fces_descripcion, fces_monto, fces_no_factura, fces_proveedor, fcus_id, fcem_id} = params;
                 const query = `
-                    UPDATE fc_ingresos_gastos SET fces_fecha=?, fces_tipo=?, fces_descripcion=?, fces_monto=?, fces_no_factura=?, fces_proveedor=?, fcem_id=?, fces_fecha_mod=Now(), fcus_id=? WHERE fces_id=?;
+                    UPDATE fc_ingresos_gastos SET fces_fecha=?, fces_tipo=?, fces_descripcion=?, fces_monto=?, fces_no_factura=?, fces_proveedor=?, fcem_id=?, fces_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcus_id=? WHERE fces_id=?;
                 `;
                 //--Actualizar información dla ingreso/gasto--//
                 mysqlConnection.query(query, [fces_fecha, fces_tipo, fces_descripcion, fces_monto, fces_no_factura, fces_proveedor, fcem_id, fcus_id, fces_id], (err, rows)=>{
@@ -80,7 +80,42 @@ const controller = {
                     message: "Error al consultar ingreso/gasto especifico"
                 })  
             }
+            if(rows.length > 0){
+                return res.status(200).send({
+                    status: "Success",
+                    type: "Ok",
+                    ingast: rows
+                });
+            }else{
+                return res.status(200).send({
+                    status: "Success",
+                    type: "Empty"
+                });
+            }    
             
+        });
+    },
+     //--Información de un salidas tipo inversión--//
+    showi: (req, res) => { 
+        mysqlConnection.query("Select IFNULL(sum(fces_monto),0) total From fc_ingresos_gastos Where fces_fecha=DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and fces_tipo='Inversión';", (err, rows)=>{
+            if(err){
+                return res.status(500).send({
+                    status: "Error",
+                    message: "Error al consultar monto en compras realizadas en fecha actual."
+                })  
+            }
+            if(rows.length > 0){
+                return res.status(200).send({
+                    status: "Success",
+                    type: "Ok",
+                    total: rows[0].total
+                });
+            }else{
+                return res.status(200).send({
+                    status: "Success",
+                    type: "Empty"
+                });
+            }    
         });
     },
     //--Información de todas las unidades de medida registradas--//

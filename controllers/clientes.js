@@ -8,7 +8,7 @@ const controller = {
 		const params = req.body;
         const dataFacturas = params.facturas;
         const {abono, observacion, fctp_id, fccl_id, fcus_id, totaliq, nwsaldopositivo, tipoab} = params;
-        const query = `Insert Into fc_abonos (fcab_fecha, fcab_monto, fcab_observacion, fcab_tipo, fcab_tot_fac_liquid, fcab_saldo_pos_sobra, fcab_fecha_mod, fctp_id, fccl_id, fcus_id) Values (NOW(), ?, ?, ?, ?, ?, NOW(), ?, ?, ?) `;
+        const query = `Insert Into fc_abonos (fcab_fecha, fcab_monto, fcab_observacion, fcab_tipo, fcab_tot_fac_liquid, fcab_saldo_pos_sobra, fcab_fecha_mod, fctp_id, fccl_id, fcus_id) Values (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?) `;
 
         mysqlConnection.query(query, [abono, observacion, tipoab, totaliq, nwsaldopositivo, fctp_id, fccl_id, fcus_id], (err, rows)=>{
             if(err){
@@ -20,7 +20,7 @@ const controller = {
             }
             //---Verificar si hay facturas que liquidar--//
             if(dataFacturas.length > 0){
-                mysqlConnection.query("Update fc_ventas Set fcvta_estado=5, fcvta_fecha_pago_credito=NOW(), fcvta_fecha_mod=NOW() Where fcvta_id IN ("+dataFacturas+");", (err, rows)=>{
+                mysqlConnection.query("Update fc_ventas Set fcvta_estado=5, fcvta_fecha_pago_credito=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcvta_id IN ("+dataFacturas+");", (err, rows)=>{
                     if(err){
                         return res.status(500).send({
                             status: "Error",
@@ -29,7 +29,7 @@ const controller = {
                         })  
                     }
                     //--Restar total de facturas liquidadas al saldo actual del cliente
-                    mysqlConnection.query("Update fc_clientes Set fccl_credito_actual=(fccl_credito_actual - "+totaliq+"), fccl_saldo_positivo="+nwsaldopositivo+", fccl_fecha_mod=NOW() Where fccl_id="+fccl_id+";", (err, rows)=>{
+                    mysqlConnection.query("Update fc_clientes Set fccl_credito_actual=(fccl_credito_actual - "+totaliq+"), fccl_saldo_positivo="+nwsaldopositivo+", fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fccl_id="+fccl_id+";", (err, rows)=>{
                         if(err){
                             return res.status(500).send({
                                 status: "Error",
@@ -44,7 +44,7 @@ const controller = {
                     });   
                 });
             }else{
-                mysqlConnection.query("Update fc_ventas Set fcvta_fecha_pago_credito=NOW(), fcvta_fecha_mod=NOW() Where fccl_id="+fccl_id+" and fcvta_tipo='Crédito' and fcvta_estado=2;", (err, rows)=>{
+                mysqlConnection.query("Update fc_ventas Set fcvta_fecha_pago_credito=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fccl_id="+fccl_id+" and fcvta_tipo='Crédito' and fcvta_estado=2;", (err, rows)=>{
                     if(err){
                         return res.status(500).send({
                             status: "Error",
@@ -53,7 +53,7 @@ const controller = {
                         })  
                     }
                     //--Actualizar saldo a favor del cliente
-                    let queryc="Update fc_clientes Set fccl_saldo_positivo="+nwsaldopositivo+", fccl_fecha_mod=NOW() Where fccl_id="+fccl_id+";";
+                    let queryc="Update fc_clientes Set fccl_saldo_positivo="+nwsaldopositivo+", fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fccl_id="+fccl_id+";";
 
                     mysqlConnection.query(queryc, (err, rows)=>{
                         if(err){
@@ -76,7 +76,7 @@ const controller = {
 		//-- Recoger los parámetros de la petición
 		const params = req.body;
         const {abono, observacion, fctp_id, idcliente, fcus_id, nwsaldo} = params;
-        const query = `Insert Into fc_abonos (fcab_fecha, fcab_monto, fcab_observacion, fcab_tipo, fcab_fecha_mod, fctp_id, fccl_id, fcus_id) Values (NOW(), ?, ?, 'Abono Positivo', NOW(), ?, ?, ?) `;
+        const query = `Insert Into fc_abonos (fcab_fecha, fcab_monto, fcab_observacion, fcab_tipo, fcab_fecha_mod, fctp_id, fccl_id, fcus_id) Values (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, 'Abono Positivo', DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?) `;
 
         mysqlConnection.query(query, [abono, observacion, fctp_id, idcliente, fcus_id], (err, rows)=>{
             if(err){
@@ -87,7 +87,7 @@ const controller = {
                 })  
             }
             //--Actualizar saldo a favor del cliente
-            mysqlConnection.query("Update fc_clientes Set fccl_saldo_positivo="+nwsaldo+", fccl_fecha_mod=NOW() Where fccl_id="+idcliente+";", (err, rows)=>{
+            mysqlConnection.query("Update fc_clientes Set fccl_saldo_positivo="+nwsaldo+", fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fccl_id="+idcliente+";", (err, rows)=>{
                 if(err){
                     return res.status(500).send({
                         status: "Error",
@@ -168,7 +168,7 @@ const controller = {
                                             }); 
                                         }else{
                                             const query = `
-                                                INSERT INTO fc_clientes (fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_credito_actual, fccl_fecha_crea, fccl_fecha_mod, fccl_direccion_envio, fccl_usuario_mod, fccl_saldo_positivo, fccl_puntos, fccl_mayorista, fcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW(), ?, ?, 0, 0, ?, ?);
+                                                INSERT INTO fc_clientes (fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_credito_actual, fccl_fecha_crea, fccl_fecha_mod, fccl_direccion_envio, fccl_usuario_mod, fccl_saldo_positivo, fccl_puntos, fccl_mayorista, fcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, 0, 0, ?, ?);
                                             `;
                                             mysqlConnection.query(query, [fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_direccion_envio, fcus_id, fccl_mayorista, fcus_id], (err, rows)=>{
                                                 if(err){
@@ -207,7 +207,7 @@ const controller = {
                                 }else{
                                     //console.log('nortn insert: ' + fccl_limite_credito)
                                     const query = `
-                                        INSERT INTO fc_clientes (fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_credito_actual, fccl_fecha_crea, fccl_fecha_mod, fccl_direccion_envio, fccl_usuario_mod, fccl_saldo_positivo, fccl_puntos, fccl_mayorista, fcus_id) VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, 0, NOW(), NOW(), ?, ?, 0, 0, ?, ?);
+                                        INSERT INTO fc_clientes (fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_credito_actual, fccl_fecha_crea, fccl_fecha_mod, fccl_direccion_envio, fccl_usuario_mod, fccl_saldo_positivo, fccl_puntos, fccl_mayorista, fcus_id) VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, 0, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, 0, 0, ?, ?);
                                     `;
                                     mysqlConnection.query(query, [fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_direccion_envio, fcus_id, fccl_mayorista, fcus_id], (err, rows)=>{
                                         if(err){
@@ -264,7 +264,7 @@ const controller = {
                                     }); 
                                 }else{
                                     const query = `
-                                        INSERT INTO fc_clientes (fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_credito_actual, fccl_fecha_crea, fccl_fecha_mod, fccl_direccion_envio, fccl_usuario_mod, fccl_saldo_positivo, fccl_puntos, fccl_mayorista, fcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), NOW(), ?, ?, 0, 0, ?, ?);
+                                        INSERT INTO fc_clientes (fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_credito_actual, fccl_fecha_crea, fccl_fecha_mod, fccl_direccion_envio, fccl_usuario_mod, fccl_saldo_positivo, fccl_puntos, fccl_mayorista, fcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, 0, 0, ?, ?);
                                     `;
                                     mysqlConnection.query(query, [fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_direccion_envio, fcus_id, fccl_mayorista, fcus_id], (err, rows)=>{
                                         if(err){
@@ -302,7 +302,7 @@ const controller = {
                             }); 
                         }else{
                             const query = `
-                                INSERT INTO fc_clientes (fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_credito_actual, fccl_fecha_crea, fccl_fecha_mod, fccl_direccion_envio, fccl_usuario_mod, fccl_saldo_positivo, fccl_puntos, fccl_mayorista, fcus_id) VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, 0,NOW(), NOW(), ?, ?, 0, 0, ?, ?);
+                                INSERT INTO fc_clientes (fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_credito_actual, fccl_fecha_crea, fccl_fecha_mod, fccl_direccion_envio, fccl_usuario_mod, fccl_saldo_positivo, fccl_puntos, fccl_mayorista, fcus_id) VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, 0,DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, 0, 0, ?, ?);
                             `;
                             mysqlConnection.query(query, [fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_direccion_envio, fcus_id, fccl_mayorista, fcus_id], (err, rows)=>{
                                 if(err){
@@ -347,7 +347,7 @@ const controller = {
             if (rows.length > 0) {
                 //-- Si existe -- //
                 const query = `
-                    UPDATE fc_clientes SET fccl_identidad=?, fccl_fecha_mod=NOW(), fccl_usuario_mod=? WHERE fccl_id=?;
+                    UPDATE fc_clientes SET fccl_identidad=?, fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fccl_usuario_mod=? WHERE fccl_id=?;
                 `;
                 //--Actualizar información del cliente--//
                 mysqlConnection.query(query, [identidad, fcus_id, fccl_id], (err, rowsu)=>{
@@ -401,7 +401,7 @@ const controller = {
                     //-- Crear objeto de cliente
                     const {fccl_id, fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fccl_direccion_envio, fcus_id, fccl_saldo_positivo, fccl_mayorista} = params;
                     const query = `
-                        UPDATE fc_clientes SET fccl_primer_nombre=?, fccl_segundo_nombre=?, fccl_primer_apellido=?, fccl_segundo_apellido=?, fccl_nombre_completo=?, fccl_identidad=?, fccl_rtn=?, fccl_direccion=?, fccl_telefono=?, fccl_correo=?, fccl_estado=?, fccl_credito=?, fccl_limite_credito=?, fccl_fecha_mod=NOW(), fccl_usuario_mod=?, fccl_direccion_envio=?, fccl_saldo_positivo=?, fccl_mayorista=? WHERE fccl_id=?;
+                        UPDATE fc_clientes SET fccl_primer_nombre=?, fccl_segundo_nombre=?, fccl_primer_apellido=?, fccl_segundo_apellido=?, fccl_nombre_completo=?, fccl_identidad=?, fccl_rtn=?, fccl_direccion=?, fccl_telefono=?, fccl_correo=?, fccl_estado=?, fccl_credito=?, fccl_limite_credito=?, fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fccl_usuario_mod=?, fccl_direccion_envio=?, fccl_saldo_positivo=?, fccl_mayorista=? WHERE fccl_id=?;
                     `;
                     //--Actualizar información del cliente--//
                     mysqlConnection.query(query, [fccl_primer_nombre, fccl_segundo_nombre, fccl_primer_apellido, fccl_segundo_apellido, fccl_nombre_completo, fccl_identidad, fccl_rtn, fccl_direccion, fccl_telefono, fccl_correo, fccl_estado, fccl_credito, fccl_limite_credito, fcus_id, fccl_direccion_envio, fccl_saldo_positivo, fccl_mayorista, fccl_id], (err, rows)=>{
@@ -417,7 +417,7 @@ const controller = {
                         if(oldSaldo != nwSaldo){
                             //-Cambió el saldo positivo
                             let descrip="Se actualizó información de cliente. Saldo positivo anterior: L. "+oldSaldo.toFixed(2)+", nuevo saldo positivo: L. "+nwSaldo.toFixed(2);
-                            mysqlConnection.query("INSERT INTO fc_bitacora_eventos (fcbi_titulo,fcbi_descripcion,fcbi_tabla,fcbi_fecha_crea,fcus_id) VALUES ('Actualiza Cliente','"+descrip+"','fc_clientes',NOW(),"+fcus_id+");", (err, cliup)=>{
+                            mysqlConnection.query("INSERT INTO fc_bitacora_eventos (fcbi_titulo,fcbi_descripcion,fcbi_tabla,fcbi_fecha_crea,fcus_id) VALUES ('Actualiza Cliente','"+descrip+"','fc_clientes',DATE_SUB(NOW(), INTERVAL 6 HOUR),"+fcus_id+");", (err, cliup)=>{
                                 if(err){
                                     return res.status(500).send({
                                         status: "Error",

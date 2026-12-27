@@ -21,7 +21,7 @@ const controller = {
 			//-- Crear objeto de vehículo
             const {fctr_tipo, fctr_marca, fctr_anio, fctr_descripcion, fctr_estado, fcus_id} = params;
             const query = `
-                INSERT INTO fc_vehiculos (fctr_tipo, fctr_marca, fctr_anio, fctr_descripcion, fctr_estado, fctr_fecha_crea, fctr_fecha_mod, fctr_usuario_mod, fcus_id) VALUES (?, ?, ?, ?, ?, Now(), Now(), ?, ?);
+                INSERT INTO fc_vehiculos (fctr_tipo, fctr_marca, fctr_anio, fctr_descripcion, fctr_estado, fctr_fecha_crea, fctr_fecha_mod, fctr_usuario_mod, fcus_id) VALUES (?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);
             `;
             mysqlConnection.query(query, [fctr_tipo, fctr_marca, fctr_anio, fctr_descripcion, fctr_estado, fcus_id, fcus_id], (err, rows)=>{
                 if(err){
@@ -71,7 +71,7 @@ const controller = {
                     //-- Crear objeto de vehículo
                     const {fctr_tipo, fctr_marca, fctr_anio, fctr_descripcion, fctr_estado, fcus_id, fctr_id} = params;
                     const query = `
-                        UPDATE fc_vehiculos SET fctr_tipo=?, fctr_marca=?, fctr_anio=?, fctr_descripcion=?, fctr_estado=?, fctr_fecha_mod=NOW(), fctr_usuario_mod=? WHERE fctr_id=?;
+                        UPDATE fc_vehiculos SET fctr_tipo=?, fctr_marca=?, fctr_anio=?, fctr_descripcion=?, fctr_estado=?, fctr_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fctr_usuario_mod=? WHERE fctr_id=?;
                     `;
                     //--Actualizar información del vehículo--//
                     mysqlConnection.query(query, [fctr_tipo, fctr_marca, fctr_anio, fctr_descripcion, fctr_estado, fcus_id, fctr_id], (err, rows)=>{

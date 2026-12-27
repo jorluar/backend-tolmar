@@ -21,7 +21,7 @@ const controller = {
 			//-- Crear objeto de tipo de deducción
             const {fctd_nombre, fctd_estado, fcus_id} = params;
             const query = `
-                INSERT INTO fc_tipo_deduccion (fctd_nombre, fctd_estado, fctd_fecha_crea, fctd_fecha_mod, fctd_usuario_mod, fcus_id) VALUES (?, ?, NOW(), INTERVAL 6 HOUR), NOW(), INTERVAL 6 HOUR), ?, ?);
+                INSERT INTO fc_tipo_deduccion (fctd_nombre, fctd_estado, fctd_fecha_crea, fctd_fecha_mod, fctd_usuario_mod, fcus_id) VALUES (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), INTERVAL 6 HOUR), ?, ?);
             `;
             mysqlConnection.query(query, [fctd_nombre, fctd_estado, fcus_id, fcus_id], (err, rows)=>{
                 if(err){
@@ -70,7 +70,7 @@ const controller = {
                     //-- Crear objeto de tipo de deducción
                     const {fctd_nombre, fctd_estado, fcus_id, fctd_id} = params;
                     const query = `
-                        UPDATE fc_tipo_deduccion SET fctd_nombre=?, fctd_estado=?, fctd_fecha_mod=NOW(), INTERVAL 6 HOUR), fctd_usuario_mod=? WHERE fctd_id=?;
+                        UPDATE fc_tipo_deduccion SET fctd_nombre=?, fctd_estado=?, fctd_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), INTERVAL 6 HOUR), fctd_usuario_mod=? WHERE fctd_id=?;
                     `;
                     //--Actualizar información del tipo de deducción--//
                     mysqlConnection.query(query, [fctd_nombre, fctd_estado, fcus_id, fctd_id], (err, rows)=>{

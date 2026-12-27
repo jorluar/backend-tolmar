@@ -390,5 +390,6 @@ router.post('/inga_rpt', ContabilidadController.showrpt)
 router.put('/inga_update', ContabilidadController.update)
 router.get('/inga_show/:id', ContabilidadController.show)
 router.get('/inga_showg', ContabilidadController.showg)
+router.get('/inga_showi', ContabilidadController.showi)
 
 module.exports = router; 

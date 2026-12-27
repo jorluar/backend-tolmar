@@ -7,7 +7,7 @@ const controller = {
 		const params = req.body;
         const {idfactura, nwsaldoc, idcli, fcus_id} = params;
 
-        mysqlConnection.query("Update fc_ventas Set fcvta_estado=5, fcvta_fecha_pago_credito=NOW(), fcvta_fecha_mod=NOW(), id_cajero="+fcus_id+" Where fcvta_id="+ idfactura, (err, rowsu)=>{
+        mysqlConnection.query("Update fc_ventas Set fcvta_estado=5, fcvta_fecha_pago_credito=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), id_cajero="+fcus_id+" Where fcvta_id="+ idfactura, (err, rowsu)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",
@@ -16,7 +16,7 @@ const controller = {
                 });  
             }
             //--Actualizar nuevo saldo del cliente
-            mysqlConnection.query("Update fc_clientes Set fccl_saldo_positivo="+nwsaldoc+", fccl_fecha_mod=NOW() Where fccl_id="+ idcli, (err, rowsuc)=>{
+            mysqlConnection.query("Update fc_clientes Set fccl_saldo_positivo="+nwsaldoc+", fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fccl_id="+ idcli, (err, rowsuc)=>{
                 if(err){
                     return res.status(500).send({
                         status: "Error",
@@ -58,7 +58,7 @@ const controller = {
         const {fcvta_subtotal, fcvta_isv, fcvta_total, fcvta_descuento, fcvta_estado, fcvta_flete, fcvta_fecha_flete, fcvta_observacion, fccl_id, fcus_id, orgcotiza, fccv_id, fcvta_tipo, new_credito, fcvta_puntos} = params;
 
         const query = `
-            INSERT INTO fc_ventas (fcvta_fecha, fcvta_subtotal, fcvta_isv, fcvta_total, fcvta_descuento, fcvta_estado, fcvta_tipo, fcvta_flete, fcvta_fecha_flete, fcvta_observacion, fcvta_puntos, fcvta_num_puntos, fcvta_fecha_mod, fccl_id, fcus_id, id_cajero) VALUES (NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(), ?, ?, 0);
+            INSERT INTO fc_ventas (fcvta_fecha, fcvta_subtotal, fcvta_isv, fcvta_total, fcvta_descuento, fcvta_estado, fcvta_tipo, fcvta_flete, fcvta_fecha_flete, fcvta_observacion, fcvta_puntos, fcvta_num_puntos, fcvta_fecha_mod, fccl_id, fcus_id, id_cajero) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, 0);
         `;
         
         mysqlConnection.query(query, [fcvta_subtotal, fcvta_isv, fcvta_total, fcvta_descuento, fcvta_estado, fcvta_tipo, fcvta_flete, fcvta_fecha_flete, fcvta_observacion, fcvta_puntos, fccl_id, fcus_id], (err, rows)=>{
@@ -73,7 +73,7 @@ const controller = {
             let idvta = rows.insertId;
             //--Registrar detalle de productos--//
             dataProducts.forEach((detPro) => {
-                mysqlConnection.query("INSERT INTO fc_det_ventas (fcdv_cantidad, fcdv_precio_costo, fcdv_precio_venta, fcdv_precio_ventaf, fcdv_importe, fcdv_pcdescuento, fcdv_vdescuento, fcdv_entrega, fcdv_fecha_mod, fcpr_id, fcvta_id, fcal_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?);", [detPro.cantidad, detPro.precioc, detPro.preoriginalvta, detPro.precio, detPro.importe, detPro.pcdescln, detPro.vdescln, detPro.entrega, detPro.id, idvta, detPro.idalm], (err, rowsd)=>{
+                mysqlConnection.query("INSERT INTO fc_det_ventas (fcdv_cantidad, fcdv_precio_costo, fcdv_precio_venta, fcdv_precio_ventaf, fcdv_importe, fcdv_pcdescuento, fcdv_vdescuento, fcdv_entrega, fcdv_fecha_mod, fcpr_id, fcvta_id, fcal_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);", [detPro.cantidad, detPro.precioc, detPro.preoriginalvta, detPro.precio, detPro.importe, detPro.pcdescln, detPro.vdescln, detPro.entrega, detPro.id, idvta, detPro.idalm], (err, rowsd)=>{
                     if(err){
                         return res.status(500).send({
                             status: "Error",
@@ -91,7 +91,7 @@ const controller = {
                     message: "Se registró la venta correctamente!"
                 }); 
             }else{
-                mysqlConnection.query("Update fc_cotiza_ventas Set fccv_estado='Cerrada', fccv_fecha_mod=NOW() Where fccv_id="+ fccv_id, (err, rowsupc)=>{
+                mysqlConnection.query("Update fc_cotiza_ventas Set fccv_estado='Cerrada', fccv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fccv_id="+ fccv_id, (err, rowsupc)=>{
                     if(err){
                         return res.status(500).send({
                             status: "Error",
@@ -143,7 +143,7 @@ const controller = {
 		//-- Crear objeto de caja
         const {monto, fcus_id} = params;
         const query = `
-            INSERT INTO fc_caja (fccj_fecha, fccj_monto, fccj_fecha_mod, fcus_id) VALUES (NOW(), ?, NOW(), ?);
+            INSERT INTO fc_caja (fccj_fecha, fccj_monto, fccj_fecha_mod, fcus_id) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?);
         `;
         mysqlConnection.query(query, [monto, fcus_id], (err, rows)=>{
             if(err){
@@ -182,7 +182,7 @@ const controller = {
                 if(fcvta_estado == 3){
                     //--Se cancela factura, unicamente se modifica el estado, fecha y usuario que modificó, luego se actualiza stock de productos
                     query = `
-                        UPDATE fc_ventas SET fcvta_estado=`+fcvta_estado+`, fcvta_fecha_mod=NOW(), fcvta_usuario_mod=`+fcus_id+` WHERE fcvta_id=`+fcvta_id+`
+                        UPDATE fc_ventas SET fcvta_estado=`+fcvta_estado+`, fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_usuario_mod=`+fcus_id+` WHERE fcvta_id=`+fcvta_id+`
                     `;
                     //--Actualizar información del venta--//
                     mysqlConnection.query(query, (err, rows)=>{
@@ -243,7 +243,7 @@ const controller = {
                     });
                 }else{
                     query = `
-                        UPDATE fc_ventas SET fcvta_subtotal=`+fcvta_subtotal+`, fcvta_isv=`+fcvta_isv+`, fcvta_total=`+fcvta_total+`, fcvta_descuento=`+fcvta_descuento+`, fcvta_estado=`+fcvta_estado+`, fcvta_tipo='`+fcvta_tipo+`', fcvta_fecha_mod=NOW(), fcvta_usuario_mod=`+fcus_id+`, fccl_id=`+fccl_id+`, fcvta_flete=`+fcvta_flete+`, fcvta_fecha_flete='`+fcvta_fecha_flete+`', fcvta_observacion='`+fcvta_observacion+`', fcvta_puntos='`+fcvta_puntos+`' WHERE fcvta_id=`+fcvta_id+`;
+                        UPDATE fc_ventas SET fcvta_subtotal=`+fcvta_subtotal+`, fcvta_isv=`+fcvta_isv+`, fcvta_total=`+fcvta_total+`, fcvta_descuento=`+fcvta_descuento+`, fcvta_estado=`+fcvta_estado+`, fcvta_tipo='`+fcvta_tipo+`', fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_usuario_mod=`+fcus_id+`, fccl_id=`+fccl_id+`, fcvta_flete=`+fcvta_flete+`, fcvta_fecha_flete='`+fcvta_fecha_flete+`', fcvta_observacion='`+fcvta_observacion+`', fcvta_puntos='`+fcvta_puntos+`' WHERE fcvta_id=`+fcvta_id+`;
                     `;
                     //console.log('query edit: ' + query)
                     //--Actualizar información del venta--//
@@ -270,7 +270,7 @@ const controller = {
                             //console.log('det venta eliminada ok!')
                             //--Registrar detalle de productos--//
                             dataProducts.forEach((detPro) => {
-                                mysqlConnection.query("INSERT INTO fc_det_ventas (fcdv_cantidad, fcdv_precio_costo, fcdv_precio_venta, fcdv_precio_ventaf, fcdv_importe, fcdv_pcdescuento, fcdv_vdescuento, fcdv_entrega, fcdv_fecha_mod, fcpr_id, fcvta_id, fcal_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?);", [detPro.cantidad, detPro.precioc, detPro.preciovta, detPro.precio, detPro.importe, detPro.pcdescln, detPro.vdescln, detPro.entrega, detPro.id, fcvta_id, detPro.idalm], (err, rowsd)=>{
+                                mysqlConnection.query("INSERT INTO fc_det_ventas (fcdv_cantidad, fcdv_precio_costo, fcdv_precio_venta, fcdv_precio_ventaf, fcdv_importe, fcdv_pcdescuento, fcdv_vdescuento, fcdv_entrega, fcdv_fecha_mod, fcpr_id, fcvta_id, fcal_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);", [detPro.cantidad, detPro.precioc, detPro.preciovta, detPro.precio, detPro.importe, detPro.pcdescln, detPro.vdescln, detPro.entrega, detPro.id, fcvta_id, detPro.idalm], (err, rowsd)=>{
                                     if(err){
                                         console.log('err al registrar detalle vta: ' + err)
                                         return res.status(500).send({
@@ -372,28 +372,28 @@ const controller = {
                 
                 //--Validar tipo de pago--//
                 if(tpago == 1){
-                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=NOW(), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo=0,fcvta_tar_debito=0,fcvta_tar_credito=0,fcvta_transferencia=0,fcvta_cheque=0,fcvta_efectivo_recibido="+tefectivo+", fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
+                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo=0,fcvta_tar_debito=0,fcvta_tar_credito=0,fcvta_transferencia=0,fcvta_cheque=0,fcvta_efectivo_recibido="+tefectivo+", fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
                 }else if(tpago > 1 && tpago <= 5){
-                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=NOW(), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo=0,fcvta_tar_debito=0,fcvta_tar_credito=0,fcvta_transferencia=0,fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
+                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo=0,fcvta_tar_debito=0,fcvta_tar_credito=0,fcvta_transferencia=0,fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
                 }else if(tpago == 6){
-                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=NOW(), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo="+tefectivo+",fcvta_tar_debito="+ttdebito+",fcvta_tar_credito=0,fcvta_transferencia=0,fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
+                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo="+tefectivo+",fcvta_tar_debito="+ttdebito+",fcvta_tar_credito=0,fcvta_transferencia=0,fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
                 }else if(tpago == 7){
-                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=NOW(), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo="+tefectivo+",fcvta_tar_debito=0,fcvta_tar_credito="+ttcredito+",fcvta_transferencia=0,fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
+                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo="+tefectivo+",fcvta_tar_debito=0,fcvta_tar_credito="+ttcredito+",fcvta_transferencia=0,fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
                 }else if(tpago == 8){
-                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=NOW(), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo="+tefectivo+",fcvta_tar_debito=0,fcvta_tar_credito=0,fcvta_transferencia="+ttransf+",fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
+                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo="+tefectivo+",fcvta_tar_debito=0,fcvta_tar_credito=0,fcvta_transferencia="+ttransf+",fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
                 }else if(tpago == 9){
-                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=NOW(), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo=0,fcvta_tar_debito="+ttdebito+",fcvta_tar_credito="+ttcredito+",fcvta_transferencia=0,fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
+                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo=0,fcvta_tar_debito="+ttdebito+",fcvta_tar_credito="+ttcredito+",fcvta_transferencia=0,fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
                 }else if(tpago == 10){
-                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=NOW(), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo=0,fcvta_tar_debito="+ttdebito+",fcvta_tar_credito=0,fcvta_transferencia="+ttransf+",fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
+                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo=0,fcvta_tar_debito="+ttdebito+",fcvta_tar_credito=0,fcvta_transferencia="+ttransf+",fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
                 }else if(tpago == 11){
-                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=NOW(), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo=0,fcvta_tar_debito=0,fcvta_tar_credito="+ttcredito+",fcvta_transferencia="+ttransf+",fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
+                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo=0,fcvta_tar_debito=0,fcvta_tar_credito="+ttcredito+",fcvta_transferencia="+ttransf+",fcvta_cheque=0,fcvta_estado=2, fctp_id="+tpago+" WHERE fcvta_id="+fcvta_id
                 }else{
                     //--Venta al crédito
-                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=NOW(), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo=0,fcvta_tar_debito=0,fcvta_tar_credito=0,fcvta_transferencia=0,fcvta_cheque=0,fcvta_estado=2, fctp_id=0, fcvta_fecha_pago_credito=NOW() WHERE fcvta_id="+fcvta_id ;
+                    querycb = "UPDATE fc_ventas SET fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_num_puntos="+vpuntos+", id_cajero="+cajero+",fcvta_numero='"+fcvta_numero+"',fcvta_efectivo_recibido=0,fcvta_efectivo=0,fcvta_tar_debito=0,fcvta_tar_credito=0,fcvta_transferencia=0,fcvta_cheque=0,fcvta_estado=2, fctp_id=0, fcvta_fecha_pago_credito=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcvta_id="+fcvta_id ;
                     //--actualizar saldo actual del cliente
                     //console.log('total: ' + tventa)
                     //console.log('idcliente: ' + idcliente)
-                    mysqlConnection.query("Update fc_clientes Set fccl_credito_actual=fccl_credito_actual+"+tventa+", fccl_fecha_mod=NOW() Where fccl_id="+ idcliente, (err, rowscl)=>{
+                    mysqlConnection.query("Update fc_clientes Set fccl_credito_actual=fccl_credito_actual+"+tventa+", fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fccl_id="+ idcliente, (err, rowscl)=>{
                         if(err){
                             return res.status(500).send({
                                 status: "Error",
@@ -418,7 +418,7 @@ const controller = {
                     //--Validar si se maneja facturación SAR
                     if(datasar=='Si'){
                         //--Actualizar información de la facturación SAR--//
-                        mysqlConnection.query("Update fc_datos_facturacion Set fcdf_fecha_mod=NOW(), fcdf_correlativo=fcdf_correlativo+1, fcdf_fact_dispon=fcdf_fact_dispon-1", (err, upfact)=>{
+                        mysqlConnection.query("Update fc_datos_facturacion Set fcdf_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcdf_correlativo=fcdf_correlativo+1, fcdf_fact_dispon=fcdf_fact_dispon-1", (err, upfact)=>{
                             if(err){
                                 return res.status(500).send({
                                     status: "Error",
@@ -444,7 +444,7 @@ const controller = {
                             });  
                         }
                         const queryk = `
-                            INSERT INTO fc_kardex (fckx_tipo, fckx_signo, fckx_fecha, fckx_cantidad, fckx_precio_costo, fckx_precio_venta, fckx_id_trc, fckx_fecha_mod, fcpr_id, fcal_id, fcus_id) VALUES (?, ?, NOW(), ?, ?, ?, ?, NOW(), ?, ?, ?);
+                            INSERT INTO fc_kardex (fckx_tipo, fckx_signo, fckx_fecha, fckx_cantidad, fckx_precio_costo, fckx_precio_venta, fckx_id_trc, fckx_fecha_mod, fcpr_id, fcal_id, fcus_id) VALUES (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);
                         `;
                         //console.log('antes de kardex: ' + JSON.stringify(dvta))
                         //-- Recorrer detalle de productos de la venta
@@ -477,7 +477,7 @@ const controller = {
                                     rowstk.forEach((rowpr) => {
                                         //console.log('stock almacen: ' + JSON.stringify(rowpr))
                                         // Actualizar stock por almacen y producto //
-                                        mysqlConnection.query("Update fc_det_prod_almacen Set fcpa_cantidad=?, fcpa_fecha_mod=NOW() Where fcpr_id=? and fcal_id=?;", [rowpr.stock, rowp.idp, rowpr.idalm], (err, rowspa)=>{
+                                        mysqlConnection.query("Update fc_det_prod_almacen Set fcpa_cantidad=?, fcpa_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcpr_id=? and fcal_id=?;", [rowpr.stock, rowp.idp, rowpr.idalm], (err, rowspa)=>{
                                             if(err){
                                                 return res.status(500).send({
                                                     status: "Error",
@@ -513,7 +513,7 @@ const controller = {
  
         const {userpago, idevta, idvta} = params;
 
-		mysqlConnection.query("Update fc_dev_ventas Set fcrv_estado = 'Pagada', fcrv_fecha_pago=NOW(), fcrv_user_pago=?, fcrv_fecha_mod=NOW() Where fcrv_id=?", [userpago, idevta], (err, rows)=>{
+		mysqlConnection.query("Update fc_dev_ventas Set fcrv_estado = 'Pagada', fcrv_fecha_pago=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcrv_user_pago=?, fcrv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcrv_id=?", [userpago, idevta], (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",
@@ -530,7 +530,7 @@ const controller = {
                 }
                 if(rowsdv[0].tipo == 'completa'){
                     //--Actualizar estado de la venta a 4 (devuelta)
-                    mysqlConnection.query("Update fc_ventas Set fcvta_estado = 4, fcvta_fecha_mod=NOW() Where fcvta_id=?", [idvta], (err, rowsv)=>{
+                    mysqlConnection.query("Update fc_ventas Set fcvta_estado = 4, fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcvta_id=?", [idvta], (err, rowsv)=>{
                         if(err){
                             return res.status(500).send({
                                 status: "Error",
@@ -556,12 +556,12 @@ const controller = {
 		const params = req.body;
 
         //-- Crear objeto de venta
-        const {tventa, tcontado, tcredito, tefectivo, ttarjdeb, ttarjcred, ttransf, tcheque, fcus_id, idcajaini} = params;
+        const {tventa, tcontado, tcredito, tefectivo, ttarjdeb, ttarjcred, ttransf, tcheque, tcompras, fcus_id, idcajaini} = params;
 
         const query = `
-            INSERT INTO fc_cierre_ventas (fccv_fecha, fccv_total, fccv_total_contado, fccv_total_credito, fccv_total_efectivo, fccv_total_tarjetas_debito, fccv_total_tarjetas_credito, fccv_total_transferencias, fccv_total_cheques, fccv_fecha_mod, fcus_id, fccj_id) VALUES (NOW(), ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?);
+            INSERT INTO fc_cierre_ventas (fccv_fecha, fccv_total, fccv_total_contado, fccv_total_credito, fccv_total_efectivo, fccv_total_tarjetas_debito, fccv_total_tarjetas_credito, fccv_total_transferencias, fccv_total_cheques, fccv_tcompras, fccv_fecha_mod, fcus_id, fccj_id) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, ?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);
         `;
-        mysqlConnection.query(query, [tventa, tcontado, tcredito, tefectivo, ttarjdeb, ttarjcred, ttransf, tcheque, fcus_id, idcajaini], (err, rows)=>{
+        mysqlConnection.query(query, [tventa, tcontado, tcredito, tefectivo, ttarjdeb, ttarjcred, ttransf, tcheque, tcompras, fcus_id, idcajaini], (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",
@@ -570,7 +570,7 @@ const controller = {
                 });  
             }
             //--Las ventas al contado/credito registradas no cobradas se dejan como cerradas estado=3--
-            mysqlConnection.query("SELECT * FROM fc_ventas Where DATE(fcvta_fecha) = DATE(NOW()) and fcvta_tipo in ('Contado','Crédito') and fcvta_estado=1;", (error, rowsf)=>{
+            mysqlConnection.query("SELECT * FROM fc_ventas Where DATE(fcvta_fecha) = DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and fcvta_tipo in ('Contado','Crédito') and fcvta_estado=1;", (error, rowsf)=>{
                 if(error){
                     return res.status(500).send({
                         status: "Error",
@@ -578,7 +578,7 @@ const controller = {
                     })  
                 }
                 if(rowsf.length > 0){
-                    mysqlConnection.query("Update fc_ventas Set fcvta_estado=3, fctp_id=0, fcvta_efectivo=0,fcvta_tar_debito=0,fcvta_tar_credito=0,fcvta_transferencia=0,fcvta_cheque=0,fcvta_efectivo_recibido=0, fcvta_fecha_mod=NOW() Where DATE(fcvta_fecha) = DATE(NOW()) and fcvta_tipo='Contado' and fcvta_estado=1;", (error, rowsc)=>{
+                    mysqlConnection.query("Update fc_ventas Set fcvta_estado=3, fctp_id=0, fcvta_efectivo=0,fcvta_tar_debito=0,fcvta_tar_credito=0,fcvta_transferencia=0,fcvta_cheque=0,fcvta_efectivo_recibido=0, fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where DATE(fcvta_fecha) = DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and fcvta_tipo='Contado' and fcvta_estado=1;", (error, rowsc)=>{
                         if(error){
                             return res.status(500).send({
                                 status: "Error",
@@ -609,7 +609,7 @@ const controller = {
         const {vdevolver, totalorg, tipof, clif, fcrv_estado, fcvta_id, tipoDev, fcus_id} = params;
 
         const query = `
-            INSERT INTO fc_dev_ventas (fcrv_fecha, fcrv_valor, fcrv_estado, fcrv_tipo, fcrv_fecha_mod, fcvta_id, fcus_id) VALUES (NOW(), ?, ?, ?, NOW(), ?, ?);
+            INSERT INTO fc_dev_ventas (fcrv_fecha, fcrv_valor, fcrv_estado, fcrv_tipo, fcrv_fecha_mod, fcvta_id, fcus_id) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);
         `;
         mysqlConnection.query(query, [vdevolver, fcrv_estado, tipoDev, fcvta_id, fcus_id], (err, rows)=>{
             if(err){
@@ -623,7 +623,7 @@ const controller = {
             //console.log('valida credito')
             if(tipof=="Crédito"){
                 //console.log('vdevolver: ' + vdevolver)
-                mysqlConnection.query("Update fc_clientes Set fccl_credito_actual=(fccl_credito_actual-?), fccl_fecha_mod=NOW() WHERE fccl_id=?;", [vdevolver, clif], (err, rowsupc)=>{
+                mysqlConnection.query("Update fc_clientes Set fccl_credito_actual=(fccl_credito_actual-?), fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fccl_id=?;", [vdevolver, clif], (err, rowsupc)=>{
                     if(err){
                         return res.status(500).send({
                             status: "Error",
@@ -645,7 +645,7 @@ const controller = {
                 let nwsub = nwtotal - nwisv;
                 //--PENDIENTE CALCULAR EL NUEVO DESCUENTO*********
                 //--Actualizar totales de la factura
-                mysqlConnection.query("Update fc_ventas set fcvta_subtotal=?, fcvta_isv=?, fcvta_total=?, fcvta_fecha_mod=NOW() Where fcvta_id=?;", [nwsub, nwisv, nwtotal, fcvta_id], (err, rowsupv)=>{
+                mysqlConnection.query("Update fc_ventas set fcvta_subtotal=?, fcvta_isv=?, fcvta_total=?, fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcvta_id=?;", [nwsub, nwisv, nwtotal, fcvta_id], (err, rowsupv)=>{
                     if(err){
                         return res.status(500).send({
                             status: "Error",
@@ -655,7 +655,7 @@ const controller = {
                     }
                     //--Registrar devolución en kardex--//
                     const queryk = `
-                        INSERT INTO fc_kardex (fckx_tipo, fckx_signo, fckx_fecha, fckx_cantidad, fckx_precio_costo, fckx_precio_venta, fckx_id_trc, fckx_fecha_mod, fcpr_id, fcal_id, fcus_id) VALUES (?, ?, NOW(), ?, ?, ?, ?, NOW(), ?, ?, ?);
+                        INSERT INTO fc_kardex (fckx_tipo, fckx_signo, fckx_fecha, fckx_cantidad, fckx_precio_costo, fckx_precio_venta, fckx_id_trc, fckx_fecha_mod, fcpr_id, fcal_id, fcus_id) VALUES (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);
                     `;
                     /** Validar */
                     let rskdx=0;
@@ -666,7 +666,7 @@ const controller = {
                             rskdx=1;
                             if(devpro == 'Si'){
                                 //--Actualizar detalle de la venta cantidad devuelta completa--
-                                mysqlConnection.query("Update fc_det_ventas set fcdv_entrega='De', fcdv_fecha_mod=NOW() Where fcdv_id=?;", [detPro.idet], (err, rowsupdv)=>{
+                                mysqlConnection.query("Update fc_det_ventas set fcdv_entrega='De', fcdv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcdv_id=?;", [detPro.idet], (err, rowsupdv)=>{
                                     if(err){
                                         return res.status(500).send({
                                             status: "Error",
@@ -695,7 +695,7 @@ const controller = {
                                             //--Recorrer totales por almacén--
                                             rowstk.forEach((rowp) => {
                                                 // Actualizar stock por almacen y producto //
-                                                mysqlConnection.query("Update fc_det_prod_almacen Set fcpa_cantidad=?, fcpa_fecha_mod=NOW() Where fcpr_id=? and fcal_id=?;", [rowp.stock, detPro.id, rowp.idalm], (err, rowspa)=>{
+                                                mysqlConnection.query("Update fc_det_prod_almacen Set fcpa_cantidad=?, fcpa_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcpr_id=? and fcal_id=?;", [rowp.stock, detPro.id, rowp.idalm], (err, rowspa)=>{
                                                     if(err){
                                                         return res.status(500).send({
                                                             status: "Error",
@@ -710,7 +710,7 @@ const controller = {
                                 });
                             }else{
                                //--Actualizar detalle de la venta cantidad no se devuelve completa--
-                               mysqlConnection.query("Update fc_det_ventas set fcdv_entrega='Dep', fcdv_cantidad=(fcdv_cantidad-?), fcdv_importe=?, fcdv_fecha_mod=NOW() Where fcdv_id=?;", [detPro.cantidad, detPro.importe, detPro.idet], (err, rowsupdv)=>{
+                               mysqlConnection.query("Update fc_det_ventas set fcdv_entrega='Dep', fcdv_cantidad=(fcdv_cantidad-?), fcdv_importe=?, fcdv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcdv_id=?;", [detPro.cantidad, detPro.importe, detPro.idet], (err, rowsupdv)=>{
                                 if(err){
                                     //console.log(err)
                                     return res.status(500).send({
@@ -740,7 +740,7 @@ const controller = {
                                         //--Recorrer totales por almacén--
                                         rowstk.forEach((rowp) => {
                                             // Actualizar stock por almacen y producto //
-                                            mysqlConnection.query("Update fc_det_prod_almacen Set fcpa_cantidad=?, fcpa_fecha_mod=NOW() Where fcpr_id=? and fcal_id=?;", [rowp.stock, detPro.id, rowp.idalm], (err, rowspa)=>{
+                                            mysqlConnection.query("Update fc_det_prod_almacen Set fcpa_cantidad=?, fcpa_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcpr_id=? and fcal_id=?;", [rowp.stock, detPro.id, rowp.idalm], (err, rowspa)=>{
                                                 if(err){
                                                     return res.status(500).send({
                                                         status: "Error",
@@ -765,7 +765,7 @@ const controller = {
                 });
             }else{
                 //--Devolución completa
-                 mysqlConnection.query("Update fc_ventas set fcvta_estado=4, fcvta_fecha_mod=NOW() Where fcvta_id=?;", [fcvta_id], (err, rowsupv)=>{
+                 mysqlConnection.query("Update fc_ventas set fcvta_estado=4, fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcvta_id=?;", [fcvta_id], (err, rowsupv)=>{
                     if(err){
                         return res.status(500).send({
                             status: "Error",
@@ -773,7 +773,7 @@ const controller = {
                             error: err
                         });  
                     }
-                    mysqlConnection.query("Update fc_det_ventas set fcdv_entrega='De', fcdv_fecha_mod=NOW() Where fcvta_id=?;", [fcvta_id], (err, rowsupv)=>{
+                    mysqlConnection.query("Update fc_det_ventas set fcdv_entrega='De', fcdv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcvta_id=?;", [fcvta_id], (err, rowsupv)=>{
                         if(err){
                             return res.status(500).send({
                                 status: "Error",
@@ -1003,9 +1003,9 @@ const controller = {
         let query=``;
         
         if(filtro == 'All'){
-            query=`Select v.fcvta_id ID, v.fcvta_numero NO_FACTURA, date_format(v.fcvta_fecha, '%d/%m/%Y') CFECHA, v.fcvta_fecha FECHA, UCASE(c.fccl_nombre_completo) CLIENTE, concat('L. ', format(v.fcvta_descuento,2)) DESCUENTO, concat('L. ', format(v.fcvta_subtotal,2)) SUBTOTAL, concat('L. ', format(v.fcvta_isv,2)) ISV, concat('L. ', format(v.fcvta_total,2)) TOTAL, c.fccl_credito_actual credact, c.fccl_saldo_positivo salpos, concat('L. ',c.fccl_saldo_positivo) csalpos, v.fcvta_total ftotal, case when c.fccl_saldo_positivo >= v.fcvta_total then 1 else 0 end liq,  v.fccl_id idcli, DATEDIFF(DATE(NOW()), DATE(v.fcvta_fecha_pago_credito)) ndias From fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On v.fcus_id = u.fcus_id Where u.fcsu_id=`+idsuc+` and v.fcvta_estado=2 and v.fcvta_tipo='Crédito' and DATE(v.fcvta_fecha) Between Date('`+fechai+`') and Date('`+fechaf+`') Order By v.fcvta_fecha, v.fccl_id;`;
+            query=`Select v.fcvta_id ID, v.fcvta_numero NO_FACTURA, date_format(v.fcvta_fecha, '%d/%m/%Y') CFECHA, v.fcvta_fecha FECHA, UCASE(c.fccl_nombre_completo) CLIENTE, concat('L. ', format(v.fcvta_descuento,2)) DESCUENTO, concat('L. ', format(v.fcvta_subtotal,2)) SUBTOTAL, concat('L. ', format(v.fcvta_isv,2)) ISV, concat('L. ', format(v.fcvta_total,2)) TOTAL, c.fccl_credito_actual credact, c.fccl_saldo_positivo salpos, concat('L. ',c.fccl_saldo_positivo) csalpos, v.fcvta_total ftotal, case when c.fccl_saldo_positivo >= v.fcvta_total then 1 else 0 end liq,  v.fccl_id idcli, DATEDIFF(DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)), DATE(v.fcvta_fecha_pago_credito)) ndias From fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On v.fcus_id = u.fcus_id Where u.fcsu_id=`+idsuc+` and v.fcvta_estado=2 and v.fcvta_tipo='Crédito' and DATE(v.fcvta_fecha) Between Date('`+fechai+`') and Date('`+fechaf+`') Order By v.fcvta_fecha, v.fccl_id;`;
         }else{
-            query=`Select v.fcvta_id ID, v.fcvta_numero NO_FACTURA, date_format(v.fcvta_fecha, '%d/%m/%Y') CFECHA, v.fcvta_fecha FECHA, UCASE(c.fccl_nombre_completo) CLIENTE, concat('L. ', format(v.fcvta_descuento,2)) DESCUENTO, concat('L. ', format(v.fcvta_subtotal,2)) SUBTOTAL, concat('L. ', format(v.fcvta_isv,2)) ISV, concat('L. ', format(v.fcvta_total,2)) TOTAL, c.fccl_credito_actual credact, c.fccl_saldo_positivo salpos, concat('L. ',c.fccl_saldo_positivo) csalpos, v.fcvta_total ftotal, case when c.fccl_saldo_positivo >= v.fcvta_total then 1 else 0 end liq,  v.fccl_id idcli, DATEDIFF(DATE(NOW()), DATE(v.fcvta_fecha_pago_credito)) ndias From fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On v.fcus_id = u.fcus_id Where u.fcsu_id=`+idsuc+` and v.fcvta_estado=2 and v.fcvta_tipo='Crédito' and DATE(v.fcvta_fecha) Between Date('`+fechai+`') and Date('`+fechaf+`') and v.fccl_id=`+codCli+` Order By v.fcvta_fecha, v.fccl_id;`;
+            query=`Select v.fcvta_id ID, v.fcvta_numero NO_FACTURA, date_format(v.fcvta_fecha, '%d/%m/%Y') CFECHA, v.fcvta_fecha FECHA, UCASE(c.fccl_nombre_completo) CLIENTE, concat('L. ', format(v.fcvta_descuento,2)) DESCUENTO, concat('L. ', format(v.fcvta_subtotal,2)) SUBTOTAL, concat('L. ', format(v.fcvta_isv,2)) ISV, concat('L. ', format(v.fcvta_total,2)) TOTAL, c.fccl_credito_actual credact, c.fccl_saldo_positivo salpos, concat('L. ',c.fccl_saldo_positivo) csalpos, v.fcvta_total ftotal, case when c.fccl_saldo_positivo >= v.fcvta_total then 1 else 0 end liq,  v.fccl_id idcli, DATEDIFF(DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)), DATE(v.fcvta_fecha_pago_credito)) ndias From fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On v.fcus_id = u.fcus_id Where u.fcsu_id=`+idsuc+` and v.fcvta_estado=2 and v.fcvta_tipo='Crédito' and DATE(v.fcvta_fecha) Between Date('`+fechai+`') and Date('`+fechaf+`') and v.fccl_id=`+codCli+` Order By v.fcvta_fecha, v.fccl_id;`;
         }
         
         mysqlConnection.query(query, (err, rows)=>{
@@ -1135,7 +1135,7 @@ const controller = {
     //--Información de todas las ventas registradas--//
     showvr: (req, res) => {
         let idsuc = req.params.ids;
-		mysqlConnection.query("SELECT v.*, case when v.fcvta_estado=1 then 'Registrada' else 'Cobrada' end estado, concat('L. ', format(fcvta_subtotal,2)) vsub, concat('L. ', format(fcvta_isv,2)) visv, concat('L. ', format(fcvta_total,2)) vtot, concat('L. ', format(fcvta_descuento,2)) vdesc, c.fccl_nombre_completo cliente, u.fcus_nombre usuario FROM fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On u.fcus_id=v.fcus_id Where Date(v.fcvta_fecha)=Date(NOW()) and u.fcsu_id="+idsuc+" and v.fcvta_estado != 3 order by v.fcvta_fecha desc;", (error, rows)=>{
+		mysqlConnection.query("SELECT v.*, case when v.fcvta_estado=1 then 'Registrada' else 'Cobrada' end estado, concat('L. ', format(fcvta_subtotal,2)) vsub, concat('L. ', format(fcvta_isv,2)) visv, concat('L. ', format(fcvta_total,2)) vtot, concat('L. ', format(fcvta_descuento,2)) vdesc, c.fccl_nombre_completo cliente, u.fcus_nombre usuario FROM fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On u.fcus_id=v.fcus_id Where Date(v.fcvta_fecha)=Date(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and u.fcsu_id="+idsuc+" and v.fcvta_estado != 3 order by v.fcvta_fecha desc;", (error, rows)=>{
             if(error){
                 return res.status(500).send({
                     status: "Error",
@@ -1183,7 +1183,7 @@ const controller = {
     //--Información de cierre de ventas diario--//
     showcr: (req, res) => {
         let idsuc = req.params.ids;
-		mysqlConnection.query("SELECT * FROM fc_cierre_ventas v Inner Join fc_usuarios u On v.fcus_id=u.fcus_id Where DATE(v.fccv_fecha) = DATE(NOW()) and u.fcsu_id="+idsuc+";", (error, rows)=>{
+		mysqlConnection.query("SELECT * FROM fc_cierre_ventas v Inner Join fc_usuarios u On v.fcus_id=u.fcus_id Where DATE(v.fccv_fecha) = DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and u.fcsu_id="+idsuc+";", (error, rows)=>{
             if(error){
                 return res.status(500).send({
                     status: "Error",
@@ -1216,7 +1216,7 @@ const controller = {
     //--Información de ventas cobradas del dia--//
     showcb: (req, res) => {
         let idsuc = req.params.ids;
-	    mysqlConnection.query("SELECT v.*, concat('L. ', format(fcvta_subtotal,2)) vsub, concat('L. ', format(fcvta_isv,2)) visv, concat('L. ', format(fcvta_total,2)) vtot, concat('L. ', format(fcvta_descuento,2)) vdesc, c.fccl_nombre_completo cliente, t.fctp_nombre tpago, u.fcus_nombre usuario FROM fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_tipos t On v.fctp_id=t.fctp_id Inner Join fc_usuarios u On v.fcus_id=u.fcus_id Where DATE(v.fcvta_fecha) = DATE(NOW()) and v.fcvta_estado=2 and u.fcsu_id="+idsuc+" Order by v.fctp_id, v.fccl_id;", (error, rows)=>{        
+	    mysqlConnection.query("SELECT v.*, concat('L. ', format(fcvta_subtotal,2)) vsub, concat('L. ', format(fcvta_isv,2)) visv, concat('L. ', format(fcvta_total,2)) vtot, concat('L. ', format(fcvta_descuento,2)) vdesc, c.fccl_nombre_completo cliente, t.fctp_nombre tpago, u.fcus_nombre usuario FROM fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_tipos t On v.fctp_id=t.fctp_id Inner Join fc_usuarios u On v.fcus_id=u.fcus_id Where DATE(v.fcvta_fecha) = DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and v.fcvta_estado=2 and u.fcsu_id="+idsuc+" Order by v.fctp_id, v.fccl_id;", (error, rows)=>{        
             if(error){
                 return res.status(500).send({
                     status: "Error",
@@ -1240,7 +1240,7 @@ const controller = {
     //--Abonos del dia por cajero
     showabn: (req, res) => {
         let idsuc = req.params.ids;
-	    mysqlConnection.query("Select u.fcus_nombre cajero, Sum(a.fcab_monto) total From fc_abonos a Inner Join fc_usuarios u On a.fcus_id=u.fcus_id Where u.fcsu_id="+idsuc+" and Date(a.fcab_fecha) = Date(NOW()) Group By a.fcus_id;", (error, rows)=>{        
+	    mysqlConnection.query("Select u.fcus_nombre cajero, Sum(a.fcab_monto) total From fc_abonos a Inner Join fc_usuarios u On a.fcus_id=u.fcus_id Where u.fcsu_id="+idsuc+" and Date(a.fcab_fecha) = Date(DATE_SUB(NOW(), INTERVAL 6 HOUR)) Group By a.fcus_id;", (error, rows)=>{        
             if(error){
                 return res.status(500).send({
                     status: "Error",
@@ -1266,9 +1266,9 @@ const controller = {
         let idusr = req.params.id, query='';
 
         if(idusr > 0 ){
-            query="SELECT v.*, concat('L. ', format(fcvta_subtotal,2)) vsub, concat('L. ', format(fcvta_isv,2)) visv, concat('L. ', format(fcvta_total,2)) vtot, concat('L. ', format(fcvta_descuento,2)) vdesc, c.fccl_nombre_completo cliente, v.fcus_id usuario FROM fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Where DATE(v.fcvta_fecha) = DATE(NOW()) order by v.fcvta_fecha desc;";
+            query="SELECT v.*, concat('L. ', format(fcvta_subtotal,2)) vsub, concat('L. ', format(fcvta_isv,2)) visv, concat('L. ', format(fcvta_total,2)) vtot, concat('L. ', format(fcvta_descuento,2)) vdesc, c.fccl_nombre_completo cliente, v.fcus_id usuario FROM fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Where DATE(v.fcvta_fecha) = DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) order by v.fcvta_fecha desc;";
         }else{
-            query="SELECT v.*, concat('L. ', format(fcvta_subtotal,2)) vsub, concat('L. ', format(fcvta_isv,2)) visv, concat('L. ', format(fcvta_total,2)) vtot, concat('L. ', format(fcvta_descuento,2)) vdesc, c.fccl_nombre_completo cliente, u.fcus_nombre usuario FROM fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On v.fcus_id=u.fcus_id Where DATE(v.fcvta_fecha) = DATE(NOW()) order by v.fcvta_fecha desc;"; 
+            query="SELECT v.*, concat('L. ', format(fcvta_subtotal,2)) vsub, concat('L. ', format(fcvta_isv,2)) visv, concat('L. ', format(fcvta_total,2)) vtot, concat('L. ', format(fcvta_descuento,2)) vdesc, c.fccl_nombre_completo cliente, u.fcus_nombre usuario FROM fc_ventas v Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On v.fcus_id=u.fcus_id Where DATE(v.fcvta_fecha) = DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) order by v.fcvta_fecha desc;"; 
         }
 		mysqlConnection.query(query, (err, rows)=>{
             if(err){
@@ -1309,7 +1309,7 @@ const controller = {
     //--Información de devoluciones de venta no pagadas al cliente--//
     showdvta: (req, res) => {
         let idsuc = req.params.ids;
-		mysqlConnection.query("Select v.fcvta_id idfac, v.fcvta_fecha fechav, v.fcvta_numero codvta, d.fcrv_id id, d.fcrv_fecha fechad, c.fccl_nombre_completo cliente, d.fcrv_valor valor From fc_dev_ventas d Inner Join fc_ventas v On d.fcvta_id=v.fcvta_id Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On d.fcus_id=u.fcus_id Where u.fcsu_id="+idsuc+" and d.fcrv_estado='Registrada' and date(d.fcrv_fecha) = date(NOW()) Order by d.fcrv_fecha;", (err, rows)=>{
+		mysqlConnection.query("Select v.fcvta_id idfac, v.fcvta_fecha fechav, v.fcvta_numero codvta, d.fcrv_id id, d.fcrv_fecha fechad, c.fccl_nombre_completo cliente, d.fcrv_valor valor From fc_dev_ventas d Inner Join fc_ventas v On d.fcvta_id=v.fcvta_id Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On d.fcus_id=u.fcus_id Where u.fcsu_id="+idsuc+" and d.fcrv_estado='Registrada' and date(d.fcrv_fecha) = date(DATE_SUB(NOW(), INTERVAL 6 HOUR)) Order by d.fcrv_fecha;", (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",
@@ -1333,7 +1333,7 @@ const controller = {
     //--Información de devoluciones de venta pagadas al cliente--//
     showdvtap: (req, res) => {
         let idsuc = req.params.ids;
-		mysqlConnection.query("Select v.fcvta_id idfac, v.fcvta_fecha fechav, v.fcvta_numero codvta, d.fcrv_id id, d.fcrv_fecha fechad, c.fccl_nombre_completo cliente, d.fcrv_valor valor From fc_dev_ventas d Inner Join fc_ventas v On d.fcvta_id=v.fcvta_id Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On d.fcus_id=u.fcus_id Where d.fcrv_estado='Pagada' and date(d.fcrv_fecha) = date(NOW()) and u.fcsu_id="+idsuc+" Order by d.fcrv_fecha;", (err, rows)=>{
+		mysqlConnection.query("Select v.fcvta_id idfac, v.fcvta_fecha fechav, v.fcvta_numero codvta, d.fcrv_id id, d.fcrv_fecha fechad, c.fccl_nombre_completo cliente, d.fcrv_valor valor From fc_dev_ventas d Inner Join fc_ventas v On d.fcvta_id=v.fcvta_id Inner Join fc_clientes c On v.fccl_id=c.fccl_id Inner Join fc_usuarios u On d.fcus_id=u.fcus_id Where d.fcrv_estado='Pagada' and date(d.fcrv_fecha) = date(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and u.fcsu_id="+idsuc+" Order by d.fcrv_fecha;", (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",
@@ -1357,7 +1357,7 @@ const controller = {
     //--Información de la caja--//
     showcj: (req, res) => {
         let idsuc = req.params.ids;
-		mysqlConnection.query("SELECT c.fccj_id idc, c.fccj_monto monto FROM fc_caja c Inner Join fc_usuarios u On c.fcus_id=u.fcus_id Where DATE(c.fccj_fecha) = DATE(NOW()) and u.fcsu_id="+idsuc+";", (err, rows)=>{
+		mysqlConnection.query("SELECT c.fccj_id idc, c.fccj_monto monto FROM fc_caja c Inner Join fc_usuarios u On c.fcus_id=u.fcus_id Where DATE(c.fccj_fecha) = DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and u.fcsu_id="+idsuc+";", (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",
@@ -1387,7 +1387,7 @@ const controller = {
             Select c1.totpv, c2.totpro, c3.totcli, c4.totvta From (Select Count(*) totpv From fc_proveedores Where fcpv_estado='Habilitado') c1 
             Join (Select Count(*) totpro From fc_productos Where fcpr_estado='Habilitado') c2 
             join (Select Count(*) totcli From fc_clientes Where fccl_estado='Habilitado') c3 
-            join (Select Count(v.fcvta_id) totvta From fc_ventas v Inner Join fc_usuarios u On v.fcus_id=u.fcus_id Where v.fcvta_estado=2 and DATE(v.fcvta_fecha)=DATE(NOW()) and u.fcsu_id=`+idsuc+`) c4
+            join (Select Count(v.fcvta_id) totvta From fc_ventas v Inner Join fc_usuarios u On v.fcus_id=u.fcus_id Where v.fcvta_estado=2 and DATE(v.fcvta_fecha)=DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and u.fcsu_id=`+idsuc+`) c4
         `;
 		mysqlConnection.query(queryc, (error, rows)=>{
             if(error){
@@ -1414,7 +1414,7 @@ const controller = {
     //--Total general de ventas
     showtvdh: (req, res) => {
         let idsuc = req.params.ids;
-		mysqlConnection.query("Select SUM(IF(v.fctp_id>0,v.fcvta_total,0)) tcont, (SUM(IF(v.fctp_id=1, v.fcvta_total, 0)) + SUM(v.fcvta_efectivo)) tefec, SUM(v.fcvta_tar_debito) ttadeb, SUM(v.fcvta_tar_credito) ttacred, SUM(v.fcvta_transferencia) ttran, SUM(IF(v.fctp_id=0, fcvta_total, 0)) tcredito From fc_ventas v Inner Join fc_usuarios u On v.fcus_id=u.fcus_id Where u.fcsu_id="+idsuc+" and DATE(v.fcvta_fecha) = DATE(NOW()) and v.fcvta_estado in (2,5);", (error, rows)=>{
+		mysqlConnection.query("Select SUM(IF(v.fctp_id>0,v.fcvta_total,0)) tcont, (SUM(IF(v.fctp_id=1, v.fcvta_total, 0)) + SUM(v.fcvta_efectivo)) tefec, SUM(v.fcvta_tar_debito) ttadeb, SUM(v.fcvta_tar_credito) ttacred, SUM(v.fcvta_transferencia) ttran, SUM(IF(v.fctp_id=0, fcvta_total, 0)) tcredito From fc_ventas v Inner Join fc_usuarios u On v.fcus_id=u.fcus_id Where u.fcsu_id="+idsuc+" and DATE(v.fcvta_fecha) = DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and v.fcvta_estado in (2,5);", (error, rows)=>{
             if(error){
                 return res.status(500).send({
                     status: "Error",
@@ -1422,7 +1422,7 @@ const controller = {
                 })  
             }
             /** Sumar crédito cobrado del dia */
-            mysqlConnection.query("Select sum(v.fcvta_total) total from fc_ventas v Inner Join fc_usuarios u On v.fcus_id=u.fcus_id where DATE(v.fcvta_fecha_pago_credito) = DATE(NOW()) and v.fcvta_estado=5 and v.fcvta_tipo='Crédito' and u.fcsu_id="+idsuc+";", (error, rowsc)=>{
+            mysqlConnection.query("Select sum(v.fcvta_total) total from fc_ventas v Inner Join fc_usuarios u On v.fcus_id=u.fcus_id where DATE(v.fcvta_fecha_pago_credito) = DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and v.fcvta_estado=5 and v.fcvta_tipo='Crédito' and u.fcsu_id="+idsuc+";", (error, rowsc)=>{
                 if(rows.length > 0){
                     return res.status(200).send({
                         status: "Success",
@@ -1523,7 +1523,7 @@ const controller = {
                 queryc = `
                     Select SUM(IF(DAYOFWEEK(v.fcvta_fecha)=1, v.fcvta_total, 0)) domingo, SUM(IF(DAYOFWEEK(v.fcvta_fecha)=2, v.fcvta_total, 0)) lunes, SUM(IF(DAYOFWEEK(v.fcvta_fecha)=3, v.fcvta_total, 0)) martes, SUM(IF(DAYOFWEEK(v.fcvta_fecha)=4, v.fcvta_total, 0)) miercoles, 
                     SUM(IF(DAYOFWEEK(v.fcvta_fecha)=5, v.fcvta_total, 0)) jueves, SUM(IF(DAYOFWEEK(v.fcvta_fecha)=6, v.fcvta_total, 0)) viernes, SUM(IF(DAYOFWEEK(v.fcvta_fecha)=7, v.fcvta_total, 0)) sabado From fc_ventas v Inner Join fc_usuarios u On v.fcus_id=u.fcus_id 
-                    Where u.fcsu_id=`+idsuc+` and DATE(v.fcvta_fecha) >= DATE((date_sub(NOW(), interval (DAYOFWEEK(NOW())-2) day))) and DATE(v.fcvta_fecha) <= DATE(NOW()) and v.fcvta_estado in (2,5)
+                    Where u.fcsu_id=`+idsuc+` and DATE(v.fcvta_fecha) >= DATE((date_sub(DATE_SUB(NOW(), INTERVAL 6 HOUR), interval (DAYOFWEEK(DATE_SUB(NOW(), INTERVAL 6 HOUR))-2) day))) and DATE(v.fcvta_fecha) <= DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and v.fcvta_estado in (2,5)
                 `;
             }else{
                 //--Domingo
@@ -1531,7 +1531,7 @@ const controller = {
                     Select SUM(IF(DAYOFWEEK(v.fcvta_fecha)=1, v.fcvta_total, 0)) domingo, SUM(IF(DAYOFWEEK(v.fcvta_fecha)=2, v.fcvta_total, 0)) lunes, SUM(IF(DAYOFWEEK(v.fcvta_fecha)=3, v.fcvta_total, 0)) martes, 
                     SUM(IF(DAYOFWEEK(v.fcvta_fecha)=4, v.fcvta_total, 0)) miercoles, SUM(IF(DAYOFWEEK(v.fcvta_fecha)=5, v.fcvta_total, 0)) jueves, SUM(IF(DAYOFWEEK(v.fcvta_fecha)=6, v.fcvta_total, 0)) viernes,
                     SUM(IF(DAYOFWEEK(v.fcvta_fecha)=7, v.fcvta_total, 0)) sabado From fc_ventas v Inner Join fc_usuarios u On v.fcus_id=u.fcus_id 
-                    Where u.fcsu_id=`+idsuc+` and DATE(v.fcvta_fecha) >= DATE((date_sub(NOW(), interval 6 day))) and DATE(v.fcvta_fecha) <= DATE(NOW()) and v.fcvta_estado in (2,5)
+                    Where u.fcsu_id=`+idsuc+` and DATE(v.fcvta_fecha) >= DATE((date_sub(DATE_SUB(NOW(), INTERVAL 6 HOUR), interval 6 day))) and DATE(v.fcvta_fecha) <= DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) and v.fcvta_estado in (2,5)
                 `;
             }
         }
@@ -1650,10 +1650,10 @@ const controller = {
 
         if(tpv == 'C'){
             //--Cerrar venta con flete
-            query = 'Update fc_ventas Set fcvta_flete=2, fcvta_fecha_flete=NOW(), fcvta_fecha_mod=NOW() Where fcvta_id=?;';
+            query = 'Update fc_ventas Set fcvta_flete=2, fcvta_fecha_flete=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcvta_id=?;';
         }else{
             //--Cancelar venta con flete
-            query = 'Update fc_ventas Set fcvta_flete=3, fcvta_fecha_flete=NOW(), fcvta_fecha_mod=NOW() Where fcvta_id=?;';
+            query = 'Update fc_ventas Set fcvta_flete=3, fcvta_fecha_flete=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcvta_id=?;';
         }
         mysqlConnection.query(query, [idv], (err, rows)=>{
             if(err){
@@ -2162,7 +2162,7 @@ const controller = {
     },
     //--Revisar ventas al crédito sin cobrar del dia actual
     cierrecred: (req, res) => {
-        mysqlConnection.query("Select * From fc_ventas Where fcvta_estado=1 and fcvta_tipo='Crédito' and DATE(fcvta_fecha)=DATE(NOW()) Order By fcvta_id;", (error, rows)=>{
+        mysqlConnection.query("Select * From fc_ventas Where fcvta_estado=1 and fcvta_tipo='Crédito' and DATE(fcvta_fecha)=DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)) Order By fcvta_id;", (error, rows)=>{
             if(error){
                 //console.log(error)
                 return res.status(500).send({
@@ -2180,7 +2180,7 @@ const controller = {
                     idcli  = parseInt(regc.fccl_id);
 
                     //--Actualizar venta con estado a cancelada
-                    mysqlConnection.query("Update fc_ventas Set fcvta_estado=3, fcvta_fecha_mod=NOW() Where fcvta_id="+idvta, (error, rows)=>{
+                    mysqlConnection.query("Update fc_ventas Set fcvta_estado=3, fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcvta_id="+idvta, (error, rows)=>{
                         if(error){
                             return res.status(500).send({
                                 status: "Error",
@@ -2188,7 +2188,7 @@ const controller = {
                             })  
                         }
                         //--Bajar el saldo actual del Cliente
-                        mysqlConnection.query("Update fc_clientes Set fccl_fecha_mod=NOW(), fccl_credito_actual=(fccl_credito_actual-"+totalv+") Where fccl_id="+idcli, (error, rows)=>{
+                        mysqlConnection.query("Update fc_clientes Set fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fccl_credito_actual=(fccl_credito_actual-"+totalv+") Where fccl_id="+idcli, (error, rows)=>{
                             if(error){
                                 return res.status(500).send({
                                     status: "Error",
@@ -2214,7 +2214,7 @@ const controller = {
     showvtcredp: (req, res) => {
         let idcli = req.params.id;
 
-		mysqlConnection.query("Select fcvta_id ID, fcvta_numero NO_FACTURA, DATE(fcvta_fecha) FECHA, fcvta_total TOTAL, DATEDIFF(DATE(NOW()), DATE(fcvta_fecha_pago_credito)) ndias From fc_ventas Where fccl_id="+idcli+" and fcvta_estado=2 and fcvta_tipo='Crédito' Order By fcvta_fecha;", (error, rows)=>{
+		mysqlConnection.query("Select fcvta_id ID, fcvta_numero NO_FACTURA, DATE(fcvta_fecha) FECHA, fcvta_total TOTAL, DATEDIFF(DATE(DATE_SUB(NOW(), INTERVAL 6 HOUR)), DATE(fcvta_fecha_pago_credito)) ndias From fc_ventas Where fccl_id="+idcli+" and fcvta_estado=2 and fcvta_tipo='Crédito' Order By fcvta_fecha;", (error, rows)=>{
             if(error){
                 return res.status(500).send({
                     status: "Error",
@@ -2229,7 +2229,7 @@ const controller = {
                     vtotf=parseFloat(vtap.TOTAL);
                     totfac += vtotf;
                 });
-                mysqlConnection.query("update fc_clientes set fccl_fecha_mod=NOW(), fccl_credito_actual="+totfac+" Where fccl_id="+idcli, (error, rowsu)=>{
+                mysqlConnection.query("update fc_clientes set fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fccl_credito_actual="+totfac+" Where fccl_id="+idcli, (error, rowsu)=>{
                     if(error){
                         return res.status(500).send({
                             status: "Error",
@@ -2257,7 +2257,7 @@ const controller = {
         //-- Crear objeto de venta
         const {fctr_id, fcus_id, fcem_id} = params;
 
-        const query = `Insert Into fc_entrega_productos (fche_fecha, fche_fecha_mod, fctr_id, fcus_id, fcmt_id) VALUES (NOW(), NOW(), ?, ?, ?);`;
+        const query = `Insert Into fc_entrega_productos (fche_fecha, fche_fecha_mod, fctr_id, fcus_id, fcmt_id) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);`;
         const queryd = `Insert Into fc_det_entrega_productos (fcdhe_observacion, fcdhe_cant_entrega, fcdv_id, fche_id) VALUES (?, ?, ?, ?);`;
         let cpendiente=0;
          mysqlConnection.query(query, [fctr_id, fcus_id, fcem_id], (error, rows)=>{
@@ -2283,7 +2283,7 @@ const controller = {
                         }
                         if(cpendiente == 0){
                             //--Actualizar tabla detalle de ventas
-                            mysqlConnection.query("Update fc_det_ventas Set fcdv_entrega='Si', fcdv_fecha_mod=NOW() Where fcdv_id="+detPro.idetprod, (error, rowsu)=>{
+                            mysqlConnection.query("Update fc_det_ventas Set fcdv_entrega='Si', fcdv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcdv_id="+detPro.idetprod, (error, rowsu)=>{
                                 if(error){
                                     console.log('error al actualizar entrega de producto: ' + error) 
                                 }
@@ -2373,7 +2373,7 @@ const controller = {
             vtpto=tpto;
         }
 
-		mysqlConnection.query("Update fc_clientes Set fccl_puntos=(fccl_puntos+"+vtpto+"), fccl_fecha_mod=NOW() Where fccl_id="+idc, (error, rows)=>{
+		mysqlConnection.query("Update fc_clientes Set fccl_puntos=(fccl_puntos+"+vtpto+"), fccl_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fccl_id="+idc, (error, rows)=>{
             if(error){
                 return res.status(500).send({
                     status: "Error",
@@ -2511,7 +2511,7 @@ const controller = {
     //--Liquidar una factura de crédito específica
     liqvta: (req, res) => {
         let idv = req.params.idv;
-        mysqlConnection.query("Update fc_ventas Set fcvta_estado=5, fcvta_fecha_mod=NOW() Where fcvta_id="+idv, (error, rows)=>{
+        mysqlConnection.query("Update fc_ventas Set fcvta_estado=5, fcvta_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcvta_id="+idv, (error, rows)=>{
             if(error){
                 return res.status(500).send({
                     status: "Error",
@@ -2534,11 +2534,11 @@ const controller = {
 
         if(cajero == 'All'){
             //--Cierre de todos los cajeros
-            query=`Select c.fccv_fecha fecha, c.fccv_total total, c.fccv_total_contado contado, c.fccv_total_credito credito, c.fccv_total_tarjetas_debito tdebito, c.fccv_total_tarjetas_credito tcredito, c.fccv_total_transferencias transf, c.fccv_total_cheques cheque, u.fcus_nombre usuario, j.fccj_monto cajai 
+            query=`Select c.fccv_fecha fecha, c.fccv_total total, c.fccv_total_contado contado, c.fccv_total_credito credito, c.fccv_total_tarjetas_debito tdebito, c.fccv_total_tarjetas_credito tcredito, c.fccv_total_transferencias transf, c.fccv_total_cheques cheque, c.fccv_tcompras, u.fcus_nombre usuario, j.fccj_monto cajai 
                   from fc_cierre_ventas c Inner Join fc_usuarios u on u.fcus_id=c.fcus_id Inner Join fc_caja j on c.fccj_id=j.fccj_id where date(c.fccv_fecha) Between date('`+fechai+`') And date('`+fechaf+`') order by c.fccv_fecha desc;`;
         }else{
             //--Cierre de cajero específico
-             query=`Select c.fccv_fecha fecha, c.fccv_total total, c.fccv_total_contado contado, c.fccv_total_credito credito, c.fccv_total_tarjetas_debito tdebito, c.fccv_total_tarjetas_credito tcredito, c.fccv_total_transferencias transf, c.fccv_total_cheques cheque, u.fcus_nombre usuario, j.fccj_monto cajai 
+             query=`Select c.fccv_fecha fecha, c.fccv_total total, c.fccv_total_contado contado, c.fccv_total_credito credito, c.fccv_total_tarjetas_debito tdebito, c.fccv_total_tarjetas_credito tcredito, c.fccv_total_transferencias transf, c.fccv_total_cheques cheque, c.fccv_tcompras, u.fcus_nombre usuario, j.fccj_monto cajai 
                   from fc_cierre_ventas c Inner Join fc_usuarios u on u.fcus_id=c.fcus_id Inner Join fc_caja j on c.fccj_id=j.fccj_id where date(c.fccv_fecha) Between date('`+fechai+`') And date('`+fechaf+`') and c.fcus_id=`+idcajero+` order by c.fccv_fecha desc;`;
         }
         mysqlConnection.query(query, (error, rows)=>{
@@ -2643,7 +2643,7 @@ const controller = {
     updentp: (req, res) => {  
         let idv = req.params.idv;
 
-        mysqlConnection.query("Update fc_det_ventas Set fcdv_fecha_mod=NOW(), fcdv_entrega='No' Where fcdv_id="+idv+";", (error, rows)=>{
+        mysqlConnection.query("Update fc_det_ventas Set fcdv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcdv_entrega='No' Where fcdv_id="+idv+";", (error, rows)=>{
             if(error){
                 return res.status(500).send({
                     status: "Error",

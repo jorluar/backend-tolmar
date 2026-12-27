@@ -50,7 +50,7 @@ const controller = {
                     }); 
                 }else{
                     const query = `
-                        INSERT INTO fc_productos (fcpr_codigo, fcpr_nombre, fcpr_descripcion, fcpr_cant_min, fcpr_precio_costo, fcpr_precio_venta, fcpr_stock, fcpr_estado, fcpr_fecha_crea, fcpr_fecha_mod, fcpr_usuario_mod, fcpr_desc_linea, fcpr_pc_desc_linea, fcpr_margen, fcpr_isv, fcpr_tipodsrb, fcpr_icon, fcpr_pre_mayor, fcpr_cod_barra, fcpr_multiprecio, fcca_id, fcun_id, fcus_id) VALUES (?, ?, ?, ?, ?, ?, 0, ?, NOW(), NOW(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+                        INSERT INTO fc_productos (fcpr_codigo, fcpr_nombre, fcpr_descripcion, fcpr_cant_min, fcpr_precio_costo, fcpr_precio_venta, fcpr_stock, fcpr_estado, fcpr_fecha_crea, fcpr_fecha_mod, fcpr_usuario_mod, fcpr_desc_linea, fcpr_pc_desc_linea, fcpr_margen, fcpr_isv, fcpr_tipodsrb, fcpr_icon, fcpr_pre_mayor, fcpr_cod_barra, fcpr_multiprecio, fcca_id, fcun_id, fcus_id) VALUES (?, ?, ?, ?, ?, ?, 0, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
                     `;
                     mysqlConnection.query(query, [fcpr_codigo, fcpr_nombre, fcpr_descripcion, fcpr_cant_min, fcpr_precio_costo, fcpr_precio_venta, fcpr_estado, fcus_id, fcpr_desc_linea, fcpr_pc_desc_linea, fcpr_margen, fcpr_isv, tipodsrb, vicon, fcpr_pre_mayor, fcpr_cod_barra, multiprec, fcca_id, fcun_id, fcus_id], (err, rows)=>{
                         if(err){
@@ -68,7 +68,7 @@ const controller = {
                             if(almacen.id === fcpa_almacen_principal){
                                 alprinc = 'Si';
                             }
-                            mysqlConnection.query("INSERT INTO fc_det_prod_almacen (fcpa_cantidad, fcpa_estado, fcpa_almacen_principal, fcpa_fecha_mod, fcal_id, fcpr_id, fcus_id) VALUES (0, 'Habilitado', ?, NOW(), ?, ?, ?);", [alprinc, almacen.id, insertProd, fcus_id], (err, rowsd)=>{
+                            mysqlConnection.query("INSERT INTO fc_det_prod_almacen (fcpa_cantidad, fcpa_estado, fcpa_almacen_principal, fcpa_fecha_mod, fcal_id, fcpr_id, fcus_id) VALUES (0, 'Habilitado', ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);", [alprinc, almacen.id, insertProd, fcus_id], (err, rowsd)=>{
                                 if(err){
                                     return res.status(500).send({
                                         status: "Error",
@@ -80,7 +80,7 @@ const controller = {
                         });
                         if(multiprec == 'Si'){
                             datPrecios.forEach((precio) => {
-                                mysqlConnection.query("INSERT INTO fc_det_precios (fcdp_valor, fcdp_estado, fcdp_mayorista, fcdp_totuni, fcdp_fecha_mod, fcun_id, fcpr_id) VALUES (?, ?, ?, ?, NOW(), ?, ?);", [precio.valor, precio.estado, precio.mayorista, precio.totuni, precio.id, insertProd], (err, rowsp)=>{
+                                mysqlConnection.query("INSERT INTO fc_det_precios (fcdp_valor, fcdp_estado, fcdp_mayorista, fcdp_totuni, fcdp_fecha_mod, fcun_id, fcpr_id) VALUES (?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);", [precio.valor, precio.estado, precio.mayorista, precio.totuni, precio.id, insertProd], (err, rowsp)=>{
                                     if(err){
                                         return res.status(500).send({
                                             status: "Error",
@@ -142,7 +142,7 @@ const controller = {
                     //-- Crear objeto de producto
                     const {fcpr_id, fcpr_codigo, fcpr_nombre, fcpr_descripcion, fcpr_cant_min, fcpr_precio_costo, fcpr_precio_venta, fcpr_estado, fcpr_desc_linea, fcpr_pc_desc_linea, fcpr_margen, fcca_id, fcun_id, fcus_id, edCheck, fcpa_almacen_principal, fcpr_isv, tipodsrb, fcpr_pre_mayor, fcpr_cod_barra, multiprec} = params;
                     const query = `
-                        UPDATE fc_productos SET fcpr_codigo=?, fcpr_nombre=?, fcpr_descripcion=?, fcpr_cant_min=?, fcpr_precio_costo=?, fcpr_precio_venta=?, fcpr_estado=?, fcpr_fecha_mod=NOW(), fcpr_usuario_mod=?, fcpr_desc_linea=?, fcpr_pc_desc_linea=?, fcpr_margen=?, fcpr_isv=?, fcpr_tipodsrb=?, fcca_id=?, fcun_id=?, fcpr_pre_mayor=?, fcpr_cod_barra=?, fcpr_multiprecio=? WHERE fcpr_id=?;
+                        UPDATE fc_productos SET fcpr_codigo=?, fcpr_nombre=?, fcpr_descripcion=?, fcpr_cant_min=?, fcpr_precio_costo=?, fcpr_precio_venta=?, fcpr_estado=?, fcpr_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcpr_usuario_mod=?, fcpr_desc_linea=?, fcpr_pc_desc_linea=?, fcpr_margen=?, fcpr_isv=?, fcpr_tipodsrb=?, fcca_id=?, fcun_id=?, fcpr_pre_mayor=?, fcpr_cod_barra=?, fcpr_multiprecio=? WHERE fcpr_id=?;
                     `;
                     //--Actualizar información del producto--//
                     mysqlConnection.query(query, [fcpr_codigo, fcpr_nombre, fcpr_descripcion, fcpr_cant_min, fcpr_precio_costo, fcpr_precio_venta, fcpr_estado, fcus_id, fcpr_desc_linea, fcpr_pc_desc_linea, fcpr_margen, fcpr_isv, tipodsrb, fcca_id, fcun_id, fcpr_pre_mayor, fcpr_cod_barra, multiprec, fcpr_id], (err, rows)=>{
@@ -154,14 +154,14 @@ const controller = {
                             })  
                         }
                         /** Actualizar almacen principal */
-                        mysqlConnection.query("UPDATE fc_det_prod_almacen SET fcpa_almacen_principal='No', fcpa_fecha_mod=NOW() WHERE fcpr_id="+fcpr_id, (err, rowsuppn)=>{
+                        mysqlConnection.query("UPDATE fc_det_prod_almacen SET fcpa_almacen_principal='No', fcpa_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcpr_id="+fcpr_id, (err, rowsuppn)=>{
                             if(err){
                                 return res.status(500).send({
                                     status: "Error",
                                     message: "Error al establecer almacen principal en No a producto específico!"
                                 })  
                             }
-                            mysqlConnection.query("UPDATE fc_det_prod_almacen SET fcpa_almacen_principal='Si', fcpa_fecha_mod=NOW() WHERE fcpr_id = "+fcpr_id+" and fcpa_estado='Habilitado' and fcal_id="+fcpa_almacen_principal+";", (err, rowsupps)=>{
+                            mysqlConnection.query("UPDATE fc_det_prod_almacen SET fcpa_almacen_principal='Si', fcpa_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcpr_id = "+fcpr_id+" and fcpa_estado='Habilitado' and fcal_id="+fcpa_almacen_principal+";", (err, rowsupps)=>{
                                 if(err){
                                     return res.status(500).send({
                                         status: "Error",
@@ -171,7 +171,7 @@ const controller = {
                                 /** verificar si hubo cambios en checkbox */
                                 if(edCheck == 'Si'){
                                     //--Establecer como inactivos los almacenes asignados al producto--//
-                                    mysqlConnection.query("UPDATE fc_det_prod_almacen SET fcpa_estado='Deshabilitado', fcpa_almacen_principal='No', fcpa_fecha_mod=NOW() WHERE fcpr_id = "+fcpr_id+";", (err, rowsup)=>{
+                                    mysqlConnection.query("UPDATE fc_det_prod_almacen SET fcpa_estado='Deshabilitado', fcpa_almacen_principal='No', fcpa_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcpr_id = "+fcpr_id+";", (err, rowsup)=>{
                                         if(err){
                                             return res.status(500).send({
                                                 status: "Error",
@@ -198,7 +198,7 @@ const controller = {
                                                 //--Validar si almacen que viene en array ya existe en la BD
                                                 if (rowsd.length > 0) {
                                                     //--Ya existe, se procede a habilitar--//
-                                                    mysqlConnection.query("UPDATE fc_det_prod_almacen Set fcpa_estado='Habilitado', fcpa_almacen_principal=?, fcpa_fecha_mod=NOW() WHERE fcal_id=? AND fcpr_id=?;", [alprinc, almacen.id, fcpr_id], (err, rowsh)=>{
+                                                    mysqlConnection.query("UPDATE fc_det_prod_almacen Set fcpa_estado='Habilitado', fcpa_almacen_principal=?, fcpa_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcal_id=? AND fcpr_id=?;", [alprinc, almacen.id, fcpr_id], (err, rowsh)=>{
                                                         if(err){
                                                             return res.status(500).send({
                                                                 status: "Error",
@@ -209,7 +209,7 @@ const controller = {
                                                     });
                                                 }else{
                                                     //--No existe, se procede a registrar--//
-                                                    mysqlConnection.query("INSERT INTO fc_det_prod_almacen (fcpa_cantidad, fcpa_estado, fcpa_almacen_principal, fcpa_fecha_mod, fcal_id, fcpr_id, fcus_id) VALUES (0, 'Habilitado', ?, NOW(), ?, ?, ?);", [alprinc, almacen.id, fcpr_id, fcus_id], (err, rowsn)=>{
+                                                    mysqlConnection.query("INSERT INTO fc_det_prod_almacen (fcpa_cantidad, fcpa_estado, fcpa_almacen_principal, fcpa_fecha_mod, fcal_id, fcpr_id, fcus_id) VALUES (0, 'Habilitado', ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);", [alprinc, almacen.id, fcpr_id, fcus_id], (err, rowsn)=>{
                                                         if(err){
                                                             return res.status(500).send({
                                                                 status: "Error",
@@ -231,7 +231,7 @@ const controller = {
                                                     }); 
                                                 }   
                                                 datPrecios.forEach((precio) => {
-                                                    mysqlConnection.query("INSERT INTO fc_det_precios (fcdp_valor, fcdp_estado, fcdp_mayorista, fcdp_totuni, fcdp_fecha_mod, fcun_id, fcpr_id) VALUES (?, ?, ?, ?, NOW(), ?, ?);", [precio.valor, precio.estado, precio.mayorista, precio.totuni, precio.id, fcpr_id], (err, rowsp)=>{
+                                                    mysqlConnection.query("INSERT INTO fc_det_precios (fcdp_valor, fcdp_estado, fcdp_mayorista, fcdp_totuni, fcdp_fecha_mod, fcun_id, fcpr_id) VALUES (?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);", [precio.valor, precio.estado, precio.mayorista, precio.totuni, precio.id, fcpr_id], (err, rowsp)=>{
                                                         if(err){
                                                             return res.status(500).send({
                                                                 status: "Error",
@@ -259,7 +259,7 @@ const controller = {
                                                 }); 
                                             }   
                                             datPrecios.forEach((precio) => {
-                                                mysqlConnection.query("INSERT INTO fc_det_precios (fcdp_valor, fcdp_estado, fcdp_mayorista, fcdp_totuni, fcdp_fecha_mod, fcun_id, fcpr_id) VALUES (?, ?, ?, ?, NOW(), ?, ?);", [precio.valor, precio.estado, precio.mayorista, precio.totuni, precio.id, fcpr_id], (err, rowsp)=>{
+                                                mysqlConnection.query("INSERT INTO fc_det_precios (fcdp_valor, fcdp_estado, fcdp_mayorista, fcdp_totuni, fcdp_fecha_mod, fcun_id, fcpr_id) VALUES (?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);", [precio.valor, precio.estado, precio.mayorista, precio.totuni, precio.id, fcpr_id], (err, rowsp)=>{
                                                         if(err){
                                                             return res.status(500).send({
                                                                 status: "Error",
@@ -301,7 +301,7 @@ const controller = {
         //-- Crear objeto de producto
         const {vdescuento, fcca_id, vfechaf, fcus_id} = params;
         const query = `
-            UPDATE fc_productos SET fcpr_pc_desc_linea=?, fcpr_desc_linea=((fcpr_precio_venta * ?) /100), fcpr_fecha_mod=NOW() WHERE fcca_id=? And fcpr_estado='Habilitado' And fcpr_precio_venta > 0;
+            UPDATE fc_productos SET fcpr_pc_desc_linea=?, fcpr_desc_linea=((fcpr_precio_venta * ?) /100), fcpr_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcca_id=? And fcpr_estado='Habilitado' And fcpr_precio_venta > 0;
         `;
         //--Actualizar información del producto--//
         mysqlConnection.query(query, [vdescuento, vdescuento, fcca_id], (err, rows)=>{
@@ -313,7 +313,7 @@ const controller = {
                 })  
             }
             //--Crear registro de descuento--/
-            mysqlConnection.query("Insert Into fc_descuento_categoria (fcdct_fecha_fin, fcdct_valor, fcdct_fecha_mod, fcca_id, fcus_id) Values (?, ?, NOW(), ?, ?)", [vfechaf, vdescuento, fcca_id, fcus_id], (err, rowsct)=>{
+            mysqlConnection.query("Insert Into fc_descuento_categoria (fcdct_fecha_fin, fcdct_valor, fcdct_fecha_mod, fcca_id, fcus_id) Values (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?)", [vfechaf, vdescuento, fcca_id, fcus_id], (err, rowsct)=>{
                 if(err){
                     return res.status(500).send({
                         status: "Error",
@@ -335,7 +335,7 @@ const controller = {
         //-- Crear objeto de producto
         const {fcpr_estado, fcus_id, fcpr_id} = params;
         const query = `
-            UPDATE fc_productos SET fcpr_estado=?, fcpr_fecha_mod=NOW(), fcpr_usuario_mod=? WHERE fcpr_id=?;
+            UPDATE fc_productos SET fcpr_estado=?, fcpr_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcpr_usuario_mod=? WHERE fcpr_id=?;
         `;
         //--Actualizar información del producto--//
         mysqlConnection.query(query, [fcpr_estado, fcus_id, fcpr_id], (err, rows)=>{
@@ -382,9 +382,9 @@ const controller = {
         let mod = req.params.md;
         let query='';
         if(mod == 'Nventa'){
-            query = "Select IFNULL(Sum(d.fcdv_cantidad),0) stockp, d.fcal_id almacen from fc_ventas v Inner Join fc_det_ventas d On v.fcvta_id = d.fcvta_id Where v.fcvta_estado=1 And d.fcpr_id="+idprod+" And Date(v.fcvta_fecha) = Date(NOW()) GROUP BY d.fcal_id;";
+            query = "Select IFNULL(Sum(d.fcdv_cantidad),0) stockp, d.fcal_id almacen from fc_ventas v Inner Join fc_det_ventas d On v.fcvta_id = d.fcvta_id Where v.fcvta_estado=1 And d.fcpr_id="+idprod+" And Date(v.fcvta_fecha) = Date(DATE_SUB(NOW(), INTERVAL 6 HOUR)) GROUP BY d.fcal_id;";
         }else{
-            query = "Select (select fcpa_cantidad from fc_det_prod_almacen where fcpa_estado='habilitado' and fcpr_id=d.fcpr_id and fcal_id=d.fcal_id)-(IFNULL(Sum(d.fcdv_cantidad),0)) stockp from fc_ventas v Inner Join fc_det_ventas d On v.fcvta_id = d.fcvta_id Where v.fcvta_estado=1 And d.fcpr_id="+idprod+" And d.fcal_id="+idalmac+" and Date(v.fcvta_fecha) = Date(NOW());";
+            query = "Select (select fcpa_cantidad from fc_det_prod_almacen where fcpa_estado='habilitado' and fcpr_id=d.fcpr_id and fcal_id=d.fcal_id)-(IFNULL(Sum(d.fcdv_cantidad),0)) stockp from fc_ventas v Inner Join fc_det_ventas d On v.fcvta_id = d.fcvta_id Where v.fcvta_estado=1 And d.fcpr_id="+idprod+" And d.fcal_id="+idalmac+" and Date(v.fcvta_fecha) = Date(DATE_SUB(NOW(), INTERVAL 6 HOUR));";
         }
 		mysqlConnection.query(query, (err, rows)=>{
             if(err){
@@ -706,7 +706,7 @@ const controller = {
         const params = req.body;
         const {fcdp_id, fcdp_valor, fcdp_estado, fcdp_mayorista, fcdp_totuni} = params;
         const query = `
-                UPDATE fc_det_precios SET fcdp_valor=?, fcdp_estado=?, fcdp_mayorista=?, fcdp_totuni=?, fcdp_fecha_mod=NOW() WHERE fcdp_id=?;
+                UPDATE fc_det_precios SET fcdp_valor=?, fcdp_estado=?, fcdp_mayorista=?, fcdp_totuni=?, fcdp_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcdp_id=?;
             `;
             //--Actualizar información del producto--//
             mysqlConnection.query(query, [fcdp_valor, fcdp_estado, fcdp_mayorista, fcdp_totuni, fcdp_id], (err, rowut)=>{

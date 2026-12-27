@@ -21,7 +21,7 @@ const controller = {
             //-- Crear objeto de proveedor
             const {fcpv_nombre, fcpv_rtn, fcpv_direccion, fcpv_telefono, fcpv_correo, fcpv_web, fcpv_nombre_contacto, fcpv_tel_contacto, fcpv_estado, fcus_id} = params;
             const query = `
-            INSERT INTO fc_proveedores (fcpv_nombre, fcpv_rtn, fcpv_direccion, fcpv_telefono, fcpv_correo, fcpv_web, fcpv_nombre_contacto, fcpv_tel_contacto, fcpv_estado, fcpv_fecha_crea, fcpv_fecha_mod, fcpv_usuario_mod, fcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW(), ?, ?);
+            INSERT INTO fc_proveedores (fcpv_nombre, fcpv_rtn, fcpv_direccion, fcpv_telefono, fcpv_correo, fcpv_web, fcpv_nombre_contacto, fcpv_tel_contacto, fcpv_estado, fcpv_fecha_crea, fcpv_fecha_mod, fcpv_usuario_mod, fcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);
             `;
             if(fcpv_rtn){
                 console.log('con RTN')
@@ -111,7 +111,7 @@ const controller = {
                     //-- Crear objeto de proveedor
                     const {fcpv_id, fcpv_nombre, fcpv_rtn, fcpv_direccion, fcpv_telefono, fcpv_correo, fcpv_web, fcpv_nombre_contacto, fcpv_tel_contacto, fcpv_estado, fcus_id} = params;
                     const query = `
-                        UPDATE fc_proveedores SET fcpv_nombre=?, fcpv_rtn=?, fcpv_direccion=?, fcpv_telefono=?, fcpv_correo=?, fcpv_web=?, fcpv_nombre_contacto=?, fcpv_tel_contacto=?, fcpv_estado=?, fcpv_fecha_mod=NOW(), fcpv_usuario_mod=? WHERE fcpv_id=?;
+                        UPDATE fc_proveedores SET fcpv_nombre=?, fcpv_rtn=?, fcpv_direccion=?, fcpv_telefono=?, fcpv_correo=?, fcpv_web=?, fcpv_nombre_contacto=?, fcpv_tel_contacto=?, fcpv_estado=?, fcpv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcpv_usuario_mod=? WHERE fcpv_id=?;
                     `;
                     //--Actualizar información del proveedor--//
                     mysqlConnection.query(query, [fcpv_nombre, fcpv_rtn, fcpv_direccion, fcpv_telefono, fcpv_correo, fcpv_web, fcpv_nombre_contacto, fcpv_tel_contacto, fcpv_estado, fcus_id, fcpv_id], (err, rows)=>{

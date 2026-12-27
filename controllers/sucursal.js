@@ -21,7 +21,7 @@ const controller = {
 			//-- Crear objeto de sucursal
             const {fcsu_nombre, fcsu_estado, fcus_id} = params;
             const query = `
-                INSERT INTO fc_sucursales (fcsu_nombre, fcsu_estado, fcsu_fecha_crea, fcsu_fecha_mod, fcsu_usuario_mod, fcus_id) VALUES (?, ?, NOW(), INTERVAL 6 HOUR), NOW(), INTERVAL 6 HOUR), ?, ?);
+                INSERT INTO fc_sucursales (fcsu_nombre, fcsu_estado, fcsu_fecha_crea, fcsu_fecha_mod, fcsu_usuario_mod, fcus_id) VALUES (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), INTERVAL 6 HOUR), ?, ?);
             `;
             mysqlConnection.query(query, [fcsu_nombre, fcsu_estado, fcus_id, fcus_id], (err, rows)=>{
                 if(err){
@@ -71,7 +71,7 @@ const controller = {
                     //-- Crear objeto de sucursal
                     const {fcsu_nombre, fcsu_estado, fcus_id, fcsu_id} = params;
                     const query = `
-                        UPDATE fc_sucursales SET fcsu_nombre=?, fcsu_estado=?, fcsu_fecha_mod=NOW(), INTERVAL 6 HOUR), fcsu_usuario_mod=? WHERE fcsu_id=?;
+                        UPDATE fc_sucursales SET fcsu_nombre=?, fcsu_estado=?, fcsu_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), INTERVAL 6 HOUR), fcsu_usuario_mod=? WHERE fcsu_id=?;
                     `;
                     //--Actualizar información dla sucursal--//
                     mysqlConnection.query(query, [fcsu_nombre, fcsu_estado, fcus_id, fcsu_id], (err, rows)=>{

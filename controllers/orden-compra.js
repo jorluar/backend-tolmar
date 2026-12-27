@@ -12,7 +12,7 @@ const controller = {
         const {fcoc_subtotal, fcoc_isv, fcoc_total, fcoc_estado, fcpv_id, fcus_id, fccc_id} = params;
 
         const query = `
-            INSERT INTO fc_orden_compras (fcoc_fecha, fcoc_subtotal, fcoc_isv, fcoc_total, fcoc_estado, fcoc_fecha_mod, fcpv_id, fcus_id, fccc_id) VALUES (NOW(), ?, ?, ?, ?, NOW(), ?, ?, ?);
+            INSERT INTO fc_orden_compras (fcoc_fecha, fcoc_subtotal, fcoc_isv, fcoc_total, fcoc_estado, fcoc_fecha_mod, fcpv_id, fcus_id, fccc_id) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);
         `;
         mysqlConnection.query(query, [fcoc_subtotal, fcoc_isv, fcoc_total, fcoc_estado, fcpv_id, fcus_id, fccc_id], (err, rows)=>{
             if(err){
@@ -24,7 +24,7 @@ const controller = {
             }
             let insOcpra = rows.insertId;
             //--Actualizar estado de cotización de compra--//
-            mysqlConnection.query("UPDATE fc_cotiza_compras SET fccc_estado='Autorizada', fccc_fecha_mod=NOW() Where fccc_id=?;", [fccc_id], (err, rowsup)=>{
+            mysqlConnection.query("UPDATE fc_cotiza_compras SET fccc_estado='Autorizada', fccc_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fccc_id=?;", [fccc_id], (err, rowsup)=>{
                 if(err){
                     return res.status(500).send({
                         status: "Error",
@@ -34,7 +34,7 @@ const controller = {
                 }         
                 //--Registrar detalle de productos--//
                 dataProducts.forEach((detPro) => {
-                    mysqlConnection.query("INSERT INTO fc_det_orden_compras (fcdoc_cantidad, fcdoc_precio, fcdoc_rebaja, fcdoc_preciov, fcdoc_importe, fcdoc_isv, fcdoc_fecha_mod, fcpr_id, fcoc_id, fcal_id) VALUES (?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?);", [detPro.cantidad, detPro.precio, detPro.rebaja, detPro.preciov, detPro.importe, detPro.pisv, detPro.id, insOcpra, detPro.idalm], (err, rowsd)=>{
+                    mysqlConnection.query("INSERT INTO fc_det_orden_compras (fcdoc_cantidad, fcdoc_precio, fcdoc_rebaja, fcdoc_preciov, fcdoc_importe, fcdoc_isv, fcdoc_fecha_mod, fcpr_id, fcoc_id, fcal_id) VALUES (?, ?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);", [detPro.cantidad, detPro.precio, detPro.rebaja, detPro.preciov, detPro.importe, detPro.pisv, detPro.id, insOcpra, detPro.idalm], (err, rowsd)=>{
                         if(err){
                             return res.status(500).send({
                                 status: "Error",
@@ -70,7 +70,7 @@ const controller = {
                 //-- Crear objeto de compra
                 const {fcoc_subtotal, fcoc_isv, fcoc_total, fcoc_estado, fcus_id, fcoc_id} = params;
                 const query = `
-                    UPDATE fc_orden_compras SET fcoc_estado=?, fcoc_subtotal=?, fcoc_isv=?, fcoc_total=?, fcoc_fecha_mod=NOW(), fcoc_usuario_mod=? WHERE fcoc_id=?;
+                    UPDATE fc_orden_compras SET fcoc_estado=?, fcoc_subtotal=?, fcoc_isv=?, fcoc_total=?, fcoc_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcoc_usuario_mod=? WHERE fcoc_id=?;
                 `;
                 //--Actualizar información del compra--//
                 mysqlConnection.query(query, [fcoc_estado, fcoc_subtotal, fcoc_isv, fcoc_total, fcus_id, fcoc_id], (err, rowsup)=>{
@@ -92,7 +92,7 @@ const controller = {
                         }
                         //--Registrar detalle de productos--//
                         dataProducts.forEach((detPro) => {
-                            mysqlConnection.query("INSERT INTO fc_det_orden_compras (fcdoc_cantidad, fcdoc_precio, fcdoc_preciov, fcdoc_importe, fcdoc_isv, fcdoc_fecha_mod, fcpr_id, fcoc_id, fcal_id) VALUES (?, ?, ?, ?, ?, NOW(), ?, ?, ?);", [detPro.cantidad, detPro.precio, detPro.preciov, detPro.importe, detPro.pisv, detPro.id, fcoc_id, detPro.idalm], (err, rowsd)=>{
+                            mysqlConnection.query("INSERT INTO fc_det_orden_compras (fcdoc_cantidad, fcdoc_precio, fcdoc_preciov, fcdoc_importe, fcdoc_isv, fcdoc_fecha_mod, fcpr_id, fcoc_id, fcal_id) VALUES (?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);", [detPro.cantidad, detPro.precio, detPro.preciov, detPro.importe, detPro.pisv, detPro.id, fcoc_id, detPro.idalm], (err, rowsd)=>{
                                 if(err){
                                     return res.status(500).send({
                                         status: "Error",
@@ -143,7 +143,7 @@ const controller = {
     closeoc: (req, res) => { 
         let idocpra = req.params.id;
         
-		mysqlConnection.query("Update fc_orden_compras Set fcoc_estado='Cerrada', fcoc_fecha_mod=NOW() Where fcoc_id="+idocpra, (err, rows)=>{
+		mysqlConnection.query("Update fc_orden_compras Set fcoc_estado='Cerrada', fcoc_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR) Where fcoc_id="+idocpra, (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",

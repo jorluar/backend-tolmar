@@ -37,7 +37,7 @@ const controller = {
                     }); 
                 }else{
                     const query = `
-                        INSERT INTO fc_empleados (fcem_primer_nombre, fcem_segundo_nombre, fcem_primer_apellido, fcem_segundo_apellido, fcem_identidad, fcem_direccion, fcem_telefono, fcem_correo, fcem_fecha_nacimiento, fcem_nombre_completo, fcem_estado, fcem_fecha_crea, fcem_fecha_mod, fcem_usuario_mod, fcpf_id, fcsu_id, fcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW(), ?, ?, ?, ?);
+                        INSERT INTO fc_empleados (fcem_primer_nombre, fcem_segundo_nombre, fcem_primer_apellido, fcem_segundo_apellido, fcem_identidad, fcem_direccion, fcem_telefono, fcem_correo, fcem_fecha_nacimiento, fcem_nombre_completo, fcem_estado, fcem_fecha_crea, fcem_fecha_mod, fcem_usuario_mod, fcpf_id, fcsu_id, fcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?);
                     `;
                     mysqlConnection.query(query, [fcem_primer_nombre, fcem_segundo_nombre, fcem_primer_apellido, fcem_segundo_apellido, fcem_identidad, fcem_direccion, fcem_telefono, fcem_correo, fcem_fecha_nacimiento, fcem_nombre_completo, fcem_estado, fcus_id, fcpf_id, fcsu_id, fcus_id], (err, rows)=>{
                         if(err){
@@ -90,7 +90,7 @@ const controller = {
                     //-- Crear objeto de empleado
                     const {fcem_id, fcem_primer_nombre, fcem_segundo_nombre, fcem_primer_apellido, fcem_segundo_apellido, fcem_identidad, fcem_direccion, fcem_telefono, fcem_correo, fcem_fecha_nacimiento, fcem_nombre_completo, fcem_estado, fcpf_id, fcsu_id, fcus_id} = params;
                     const query = `
-                        UPDATE fc_empleados SET fcem_primer_nombre=?, fcem_segundo_nombre=?, fcem_primer_apellido=?, fcem_segundo_apellido=?, fcem_identidad=?, fcem_direccion=?, fcem_telefono=?, fcem_correo=?, fcem_fecha_nacimiento=?, fcem_nombre_completo=?, fcem_estado=?, fcem_fecha_mod=NOW(), fcem_usuario_mod=?, fcpf_id=?, fcsu_id=?, fcus_id=? WHERE fcem_id=?;
+                        UPDATE fc_empleados SET fcem_primer_nombre=?, fcem_segundo_nombre=?, fcem_primer_apellido=?, fcem_segundo_apellido=?, fcem_identidad=?, fcem_direccion=?, fcem_telefono=?, fcem_correo=?, fcem_fecha_nacimiento=?, fcem_nombre_completo=?, fcem_estado=?, fcem_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcem_usuario_mod=?, fcpf_id=?, fcsu_id=?, fcus_id=? WHERE fcem_id=?;
                     `;
                     //--Actualizar información del empleado--//
                     mysqlConnection.query(query, [fcem_primer_nombre, fcem_segundo_nombre, fcem_primer_apellido, fcem_segundo_apellido, fcem_identidad, fcem_direccion, fcem_telefono, fcem_correo, fcem_fecha_nacimiento, fcem_nombre_completo, fcem_estado, fcus_id, fcpf_id, fcsu_id, fcus_id, fcem_id], (err, rows)=>{

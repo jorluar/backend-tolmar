@@ -19,7 +19,7 @@ const controller = {
                 let tipo = celda.tipo;  
                 if(tipo == 'Estudiante'){
                     const query = `
-                        INSERT INTO shc_estudiantes (shces_primer_nombre, shces_segundo_nombre, shces_primer_apellido, shces_segundo_apellido, shces_identidad, shces_direccion, shces_telefono, shces_correo, shces_fecha_nacimiento, shces_sexo, shces_nombre_padre, shces_nombre_madre, shces_nombre_encargado, shces_nombre_completo, shces_estado, shces_fecha_crea, shces_fecha_mod, shces_usuario_mod, shcdo_id, shcgr_id, shcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Habilitado', NOW(), NOW(), ?, 1, ?, ?);
+                        INSERT INTO shc_estudiantes (shces_primer_nombre, shces_segundo_nombre, shces_primer_apellido, shces_segundo_apellido, shces_identidad, shces_direccion, shces_telefono, shces_correo, shces_fecha_nacimiento, shces_sexo, shces_nombre_padre, shces_nombre_madre, shces_nombre_encargado, shces_nombre_completo, shces_estado, shces_fecha_crea, shces_fecha_mod, shces_usuario_mod, shcdo_id, shcgr_id, shcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Habilitado', DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, 1, ?, ?);
                     `;
                     //--Verificar si no existe registrada la identidad que llega via post
                     mysqlConnection.query("SELECT * FROM shc_estudiantes WHERE shces_identidad = "+celda.ide+";", (err, rowes)=>{
@@ -55,7 +55,7 @@ const controller = {
                     });
                 }else if(tipo == 'Maestro'){
                     const query = `
-                        INSERT INTO shc_tutores_maestros (shctu_primer_nombre, shctu_segundo_nombre, shctu_primer_apellido, shctu_segundo_apellido, shctu_identidad, shctu_direccion, shctu_telefono, shctu_correo, shctu_fecha_nacimiento, shctu_tipo, shctu_nombre_completo, shctu_estado, shctu_tipo_docencia, shctu_fecha_crea, shctu_fecha_mod, shctu_usuario_mod, shcdo_id, shcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 'Habilitado', ?, NOW(), NOW(), ?, 1, ?);
+                        INSERT INTO shc_tutores_maestros (shctu_primer_nombre, shctu_segundo_nombre, shctu_primer_apellido, shctu_segundo_apellido, shctu_identidad, shctu_direccion, shctu_telefono, shctu_correo, shctu_fecha_nacimiento, shctu_tipo, shctu_nombre_completo, shctu_estado, shctu_tipo_docencia, shctu_fecha_crea, shctu_fecha_mod, shctu_usuario_mod, shcdo_id, shcus_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 'Habilitado', ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, 1, ?);
                     `;
                     //--Verificar si no existe registrada la identidad que llega via post
                     mysqlConnection.query("SELECT * FROM shc_tutores_maestros WHERE shctu_identidad = "+celda.ide+";", (err, rowtu)=>{

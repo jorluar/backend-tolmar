@@ -21,7 +21,7 @@ const controller = {
 			//-- Crear objeto de unidad de medida
             const {fcun_nombre, fcun_abreviatura, fcus_id} = params;
             const query = `
-                INSERT INTO fc_unidades_medida (fcun_nombre, fcun_abreviatura, fcun_fecha_crea, fcun_fecha_mod, fcun_usuario_mod, fcus_id) VALUES (?, ?, NOW(), NOW(), ?, ?);
+                INSERT INTO fc_unidades_medida (fcun_nombre, fcun_abreviatura, fcun_fecha_crea, fcun_fecha_mod, fcun_usuario_mod, fcus_id) VALUES (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);
             `;
             mysqlConnection.query(query, [fcun_nombre, fcun_abreviatura, fcus_id, fcus_id], (err, rows)=>{
                 if(err){
@@ -71,7 +71,7 @@ const controller = {
                     //-- Crear objeto de unidad de medida
                     const {fcun_nombre, fcun_abreviatura, fcus_id, fcun_id} = params;
                     const query = `
-                        UPDATE fc_unidades_medida SET fcun_nombre=?, fcun_abreviatura=?, fcun_fecha_mod=NOW(), fcun_usuario_mod=? WHERE fcun_id=?;
+                        UPDATE fc_unidades_medida SET fcun_nombre=?, fcun_abreviatura=?, fcun_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcun_usuario_mod=? WHERE fcun_id=?;
                     `;
                     //--Actualizar información dla unidad de medida--//
                     mysqlConnection.query(query, [fcun_nombre, fcun_abreviatura, fcus_id, fcun_id], (err, rows)=>{

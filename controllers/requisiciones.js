@@ -21,7 +21,7 @@ const controller = {
 			//-- Crear objeto de requisición
             const {fcrq_justificacion, fcrq_cant_solicitada, fcrq_estado, fcrq_almacen_1, fcrq_almacen_2, fcpr_id, fcus_id} = params;
             const query = `
-                INSERT INTO fc_requisiciones (fcrq_fecha, fcrq_justificacion, fcrq_cant_solicitada, fcrq_estado, fcrq_almacen_1, fcrq_almacen_2, fcpr_id, fcus_id) VALUES (NOW(), ?, ?, ?, ?, ?, ?, ?);
+                INSERT INTO fc_requisiciones (fcrq_fecha, fcrq_justificacion, fcrq_cant_solicitada, fcrq_estado, fcrq_almacen_1, fcrq_almacen_2, fcpr_id, fcus_id) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, ?, ?, ?);
             `;
             mysqlConnection.query(query, [fcrq_justificacion, fcrq_cant_solicitada, fcrq_estado, fcrq_almacen_1, fcrq_almacen_2, fcpr_id, fcus_id], (err, rows)=>{
                 if(err){
@@ -74,7 +74,7 @@ const controller = {
                     if(tipo == 'Edit'){
                         //--Modificar requisición registrada
                         let query = `
-                            UPDATE fc_requisiciones SET fcrq_justificacion=?, fcrq_cant_solicitada=?, fcrq_fecha_mod=NOW(), fcrq_usuario_mod=?, fcpr_id=?, fcrq_almacen_1=?, fcrq_almacen_2=? WHERE fcrq_id=?;
+                            UPDATE fc_requisiciones SET fcrq_justificacion=?, fcrq_cant_solicitada=?, fcrq_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcrq_usuario_mod=?, fcpr_id=?, fcrq_almacen_1=?, fcrq_almacen_2=? WHERE fcrq_id=?;
                         `;
                         //--Actualizar información de la requisición--//
                         mysqlConnection.query(query, [fcrq_justificacion, fcrq_cant_solicitada, fcus_id, fcpr_id, fcrq_almacen_1, fcrq_almacen_2, fcrq_id], (err, rowsed)=>{
@@ -93,10 +93,10 @@ const controller = {
                     }else{
                         //--Autorizar requisición--
                         const query = `
-                            UPDATE fc_requisiciones SET fcrq_observacion=?, fcrq_cant_enviada=?, fcrq_estado='Autorizada', fcrq_autoriza=?, fcrq_fecha_autoriza=NOW() WHERE fcrq_id=?;
+                            UPDATE fc_requisiciones SET fcrq_observacion=?, fcrq_cant_enviada=?, fcrq_estado='Autorizada', fcrq_autoriza=?, fcrq_fecha_autoriza=DATE_SUB(NOW(), INTERVAL 6 HOUR) WHERE fcrq_id=?;
                         `;
                         const queryk = `
-                            INSERT INTO fc_kardex (fckx_tipo, fckx_signo, fckx_fecha, fckx_cantidad, fckx_precio_costo, fckx_precio_venta, fckx_id_trc, fcpr_id, fcal_id, fcus_id) VALUES (?, ?, NOW(), ?, ?, ?, ?, ?, ?, ?);
+                            INSERT INTO fc_kardex (fckx_tipo, fckx_signo, fckx_fecha, fckx_cantidad, fckx_precio_costo, fckx_precio_venta, fckx_id_trc, fcpr_id, fcal_id, fcus_id) VALUES (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, ?, ?, ?);
                         `;
                         //--Actualizar información de la requisición--//
                         mysqlConnection.query(query, [fcrq_observacion, fcrq_cant_enviada, fcrq_autoriza, fcrq_id], (err, rowsaut)=>{

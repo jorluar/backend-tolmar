@@ -52,7 +52,7 @@ const controller = {
                             }
                             if(rowsem.length > 0){
                                 const query = `
-                                    INSERT INTO fc_pago_nomina (fcpn_periodo, fcpn_fecha, fcpn_total_ingresos, fcpn_total_deducciones, fcpn_estado, fctn_id, fcus_id) VALUES (?, NOW(), 0, 0, 'Generada', ?, ?);
+                                    INSERT INTO fc_pago_nomina (fcpn_periodo, fcpn_fecha, fcpn_total_ingresos, fcpn_total_deducciones, fcpn_estado, fctn_id, fcus_id) VALUES (?, DATE_SUB(NOW(), INTERVAL 6 HOUR), 0, 0, 'Generada', ?, ?);
                                 `;
                                 mysqlConnection.query(query, [fcpn_periodo, fctn_id, fcus_id], (err, rows)=>{
                                     if(err){
@@ -236,7 +236,7 @@ const controller = {
                 //-- Crear objeto de planilla de pago
                 const {fcpn_periodo, fcpn_total_ingresos, fcpn_total_deducciones, fcpn_estado, fcus_id, fcpn_id} = params;
                 const query = `
-                    UPDATE fc_pago_nomina SET fcpn_periodo=?, fcpn_total_ingresos=?, fcpn_total_deducciones=?, fcpn_estado=?, fcpn_fecha_mod=NOW(), fcpn_usuario_mod=? WHERE fcpn_id=?;
+                    UPDATE fc_pago_nomina SET fcpn_periodo=?, fcpn_total_ingresos=?, fcpn_total_deducciones=?, fcpn_estado=?, fcpn_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcpn_usuario_mod=? WHERE fcpn_id=?;
                 `;
                 //--Actualizar información del planilla de pago--//
                 mysqlConnection.query(query, [fcpn_periodo, fcpn_total_ingresos, fcpn_total_deducciones, fcpn_estado, fcus_id, fcpn_id], (err, rows)=>{

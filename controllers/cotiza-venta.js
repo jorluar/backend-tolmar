@@ -12,7 +12,7 @@ const controller = {
         const {fccv_subtotal, fccv_isv, fccv_total, fccv_estado, fccv_descuento, fccl_id, fcus_id} = params;
 
         const query = `
-            INSERT INTO fc_cotiza_ventas (fccv_fecha, fccv_subtotal, fccv_isv, fccv_total, fccv_estado, fccv_descuento, fccv_fecha_mod, fccl_id, fcus_id) VALUES (NOW(), ?, ?, ?, ?, ?, NOW(), ?, ?);
+            INSERT INTO fc_cotiza_ventas (fccv_fecha, fccv_subtotal, fccv_isv, fccv_total, fccv_estado, fccv_descuento, fccv_fecha_mod, fccl_id, fcus_id) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);
         `;
         mysqlConnection.query(query, [fccv_subtotal, fccv_isv, fccv_total, fccv_estado, fccv_descuento, fccl_id, fcus_id], (err, rows)=>{
             if(err){
@@ -26,7 +26,7 @@ const controller = {
                         
             //--Registrar detalle de productos--//
             dataProducts.forEach((detPro) => {
-                mysqlConnection.query("INSERT INTO fc_det_cotiza_ventas (fcdcv_cantidad, fcdcv_precio, fcdcv_importe, fcdcv_fecha_mod, fcpr_id, fccv_id, fcal_id) VALUES (?, ?, ?, NOW(), ?, ?, ?);", [detPro.cantidad, detPro.precio, detPro.importe, detPro.id, insCzvta, detPro.idalm], (err, rowsd)=>{
+                mysqlConnection.query("INSERT INTO fc_det_cotiza_ventas (fcdcv_cantidad, fcdcv_precio, fcdcv_importe, fcdcv_fecha_mod, fcpr_id, fccv_id, fcal_id) VALUES (?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);", [detPro.cantidad, detPro.precio, detPro.importe, detPro.id, insCzvta, detPro.idalm], (err, rowsd)=>{
                     if(err){
                         return res.status(500).send({
                             status: "Error",
@@ -63,7 +63,7 @@ const controller = {
                 //-- Crear objeto de venta
                 const {fccv_subtotal, fccv_isv, fccv_total, fccl_id, fcus_id, fccv_id, fccv_estado, fccv_descuento, fccv_usr_autoriza} = params;
                 const query = `
-                    UPDATE fc_cotiza_ventas SET fccv_subtotal=?, fccv_isv=?, fccv_total=?, fccv_descuento=?, fccv_fecha_mod=NOW(), fccv_usuario_mod=?, fccl_id=?, fccv_usr_autoriza=?, fccv_estado=? WHERE fccv_id=?;
+                    UPDATE fc_cotiza_ventas SET fccv_subtotal=?, fccv_isv=?, fccv_total=?, fccv_descuento=?, fccv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fccv_usuario_mod=?, fccl_id=?, fccv_usr_autoriza=?, fccv_estado=? WHERE fccv_id=?;
                 `;
                 //--Actualizar cotización de venta--//
                 mysqlConnection.query(query, [fccv_subtotal, fccv_isv, fccv_total, fccv_descuento, fcus_id, fccl_id, fccv_usr_autoriza, fccv_estado, fccv_id], (err, rowsup)=>{
@@ -87,7 +87,7 @@ const controller = {
                         
                         //--Registrar detalle de productos--//
                         dataProducts.forEach((detPro) => {
-                            mysqlConnection.query("INSERT INTO fc_det_cotiza_ventas (fcdcv_cantidad, fcdcv_precio, fcdcv_importe, fcdcv_fecha_mod, fcpr_id, fccv_id, fcal_id) VALUES (?, ?, ?, NOW(), ?, ?, ?);", [detPro.cantidad, detPro.precio, detPro.importe, detPro.id, fccv_id, detPro.idalm], (err, rowsd)=>{
+                            mysqlConnection.query("INSERT INTO fc_det_cotiza_ventas (fcdcv_cantidad, fcdcv_precio, fcdcv_importe, fcdcv_fecha_mod, fcpr_id, fccv_id, fcal_id) VALUES (?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);", [detPro.cantidad, detPro.precio, detPro.importe, detPro.id, fccv_id, detPro.idalm], (err, rowsd)=>{
                                 if(err){
                                     return res.status(500).send({
                                         status: "Error",
@@ -116,7 +116,7 @@ const controller = {
         let idczcpra = req.params.id;
         let idusr = req.params.usr;
 
-		mysqlConnection.query("Update fc_cotiza_ventas Set fccv_estado='Cancelada', fccv_fecha_mod=NOW(), fccv_usuario_mod="+idusr+" Where fccv_id="+idczcpra, (err, rows)=>{
+		mysqlConnection.query("Update fc_cotiza_ventas Set fccv_estado='Cancelada', fccv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fccv_usuario_mod="+idusr+" Where fccv_id="+idczcpra, (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",
@@ -133,7 +133,7 @@ const controller = {
         let idczcpra = req.params.id;
         let idusr = req.params.usr;
 
-		mysqlConnection.query("Update fc_cotiza_ventas Set fccv_estado='Registrada', fccv_fecha_mod=NOW(), fccv_usuario_mod="+idusr+" Where fccv_id="+idczcpra, (err, rows)=>{
+		mysqlConnection.query("Update fc_cotiza_ventas Set fccv_estado='Registrada', fccv_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fccv_usuario_mod="+idusr+" Where fccv_id="+idczcpra, (err, rows)=>{
             if(err){
                 return res.status(500).send({
                     status: "Error",

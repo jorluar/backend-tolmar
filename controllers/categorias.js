@@ -21,7 +21,7 @@ const controller = {
 			//-- Crear objeto de categoría
             const {fcca_codigo, fcca_nombre, fcca_estado, fcds_id, fcus_id} = params;
             const query = `
-                INSERT INTO fc_categorias (fcca_codigo, fcca_nombre, fcca_estado, fcca_fecha_crea, fcca_fecha_mod, fcca_usuario_mod, fcds_id, fcus_id) VALUES (?, ?, ?, NOW(), NOW(), ?, ?, ?);
+                INSERT INTO fc_categorias (fcca_codigo, fcca_nombre, fcca_estado, fcca_fecha_crea, fcca_fecha_mod, fcca_usuario_mod, fcds_id, fcus_id) VALUES (?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);
             `;
             mysqlConnection.query(query, [fcca_codigo, fcca_nombre, fcca_estado, fcds_id, fcus_id, fcus_id], (err, rows)=>{
                 if(err){
@@ -71,7 +71,7 @@ const controller = {
                     //-- Crear objeto de categoría
                     const {fcca_codigo, fcca_nombre, fcca_estado, fcds_id, fcus_id, fcca_id} = params;
                     const query = `
-                        UPDATE fc_categorias SET fcca_codigo=?, fcca_nombre=?, fcca_estado=?, fcca_fecha_mod=NOW(), fcca_usuario_mod=?, fcds_id=? WHERE fcca_id=?;
+                        UPDATE fc_categorias SET fcca_codigo=?, fcca_nombre=?, fcca_estado=?, fcca_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcca_usuario_mod=?, fcds_id=? WHERE fcca_id=?;
                     `;
                     //--Actualizar información dla categoría--//
                     mysqlConnection.query(query, [fcca_codigo, fcca_nombre, fcca_estado, fcus_id, fcds_id, fcca_id], (err, rows)=>{
@@ -133,7 +133,7 @@ const controller = {
 
                 if(vdif > 0){
                     //--Se debe actualizar correlativo de categoria
-                    mysqlConnection.query("update fc_codificacion_productos set fccp_fecha_mod=NOW(), fccp_num_actual=fccp_num_actual+1 where fcca_id="+idct, (erru, rowsu)=>{
+                    mysqlConnection.query("update fc_codificacion_productos set fccp_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fccp_num_actual=fccp_num_actual+1 where fcca_id="+idct, (erru, rowsu)=>{
                         if(erru){
                             return res.status(500).send({
                                 status: "Error",

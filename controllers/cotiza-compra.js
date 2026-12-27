@@ -12,7 +12,7 @@ const controller = {
         const {fccc_subtotal, fccc_isv, fccc_total, fcpv_id, fcus_id} = params;
 
         const query = `
-            INSERT INTO fc_cotiza_compras (fccc_fecha, fccc_subtotal, fccc_isv, fccc_total, fccc_estado, fccc_fecha_mod, fcpv_id, fcus_id) VALUES (NOW(), ?, ?, ?, 'Registrada', NOW(), ?, ?);
+            INSERT INTO fc_cotiza_compras (fccc_fecha, fccc_subtotal, fccc_isv, fccc_total, fccc_estado, fccc_fecha_mod, fcpv_id, fcus_id) VALUES (DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?, 'Registrada', DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);
         `;
         mysqlConnection.query(query, [fccc_subtotal, fccc_isv, fccc_total, fcpv_id, fcus_id], (err, rows)=>{
             if(err){
@@ -27,7 +27,7 @@ const controller = {
                         
             //--Registrar detalle de productos--//
             dataProducts.forEach((detPro) => {
-                mysqlConnection.query("INSERT INTO fc_det_cotiza_compras (fcdcc_cantidad, fcdcc_precio, fcdcc_importe, fcdcc_isv, fcdcc_fecha_mod, fcpr_id, fccc_id) VALUES (?, ?, ?, ?, NOW(), ?, ?);", [detPro.cantidad, detPro.precio, detPro.importe, detPro.visv, detPro.id, insCzcpra], (err, rowsd)=>{
+                mysqlConnection.query("INSERT INTO fc_det_cotiza_compras (fcdcc_cantidad, fcdcc_precio, fcdcc_importe, fcdcc_isv, fcdcc_fecha_mod, fcpr_id, fccc_id) VALUES (?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);", [detPro.cantidad, detPro.precio, detPro.importe, detPro.visv, detPro.id, insCzcpra], (err, rowsd)=>{
                     if(err){
                         //console.log('err det: ' + err)
                         return res.status(500).send({
@@ -63,7 +63,7 @@ const controller = {
                 //-- Crear objeto de compra
                 const {fccc_subtotal, fccc_isv, fccc_total, fcpv_id, fcus_id, fccc_id} = params;
                 const query = `
-                    UPDATE fc_cotiza_compras SET fccc_subtotal=?, fccc_isv=?, fccc_total=?, fccc_fecha_mod=NOW(), fccc_usuario_mod=?, fcpv_id=? WHERE fccc_id=?;
+                    UPDATE fc_cotiza_compras SET fccc_subtotal=?, fccc_isv=?, fccc_total=?, fccc_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fccc_usuario_mod=?, fcpv_id=? WHERE fccc_id=?;
                 `;
                 //--Actualizar información del compra--//
                 mysqlConnection.query(query, [fccc_subtotal, fccc_isv, fccc_total, fcus_id, fcpv_id, fccc_id], (err, rowsup)=>{
@@ -85,7 +85,7 @@ const controller = {
                         }
                         //--Registrar detalle de productos--//
                         dataProducts.forEach((detPro) => {
-                            mysqlConnection.query("INSERT INTO fc_det_cotiza_compras (fcdcc_cantidad, fcdcc_precio, fcdcc_importe, fcdcc_isv, fcdcc_fecha_mod, fcpr_id, fccc_id) VALUES (?, ?, ?, ?, NOW(), ?, ?);", [detPro.cantidad, detPro.precio, detPro.importe, detPro.visv, detPro.id, fccc_id], (err, rowsd)=>{
+                            mysqlConnection.query("INSERT INTO fc_det_cotiza_compras (fcdcc_cantidad, fcdcc_precio, fcdcc_importe, fcdcc_isv, fcdcc_fecha_mod, fcpr_id, fccc_id) VALUES (?, ?, ?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?);", [detPro.cantidad, detPro.precio, detPro.importe, detPro.visv, detPro.id, fccc_id], (err, rowsd)=>{
                                 if(err){
                                     return res.status(500).send({
                                         status: "Error",

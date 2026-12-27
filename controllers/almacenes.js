@@ -21,7 +21,7 @@ const controller = {
 			//-- Crear objeto de almacén
             const {fcal_nombre, fcal_estado, fcsu_id, fcus_id} = params;
             const query = `
-                INSERT INTO fc_almacenes (fcal_nombre, fcal_estado, fcal_fecha_crea, fcal_fecha_mod, fcal_usuario_mod, fcsu_id, fcus_id) VALUES (?, ?, NOW(), NOW(), ?, ?, ?);
+                INSERT INTO fc_almacenes (fcal_nombre, fcal_estado, fcal_fecha_crea, fcal_fecha_mod, fcal_usuario_mod, fcsu_id, fcus_id) VALUES (?, ?, DATE_SUB(NOW(), INTERVAL 6 HOUR), DATE_SUB(NOW(), INTERVAL 6 HOUR), ?, ?, ?);
             `;
             mysqlConnection.query(query, [fcal_nombre, fcal_estado, fcus_id, fcsu_id, fcus_id], (err, rows)=>{
                 if(err){
@@ -71,7 +71,7 @@ const controller = {
                     //-- Crear objeto de almacén
                     const {fcal_nombre, fcal_estado, fcsu_id, fcus_id, fcal_id} = params;
                     const query = `
-                        UPDATE fc_almacenes SET fcal_nombre=?, fcal_estado=?, fcsu_id=?, fcal_fecha_mod=NOW(), fcal_usuario_mod=? WHERE fcal_id=?;
+                        UPDATE fc_almacenes SET fcal_nombre=?, fcal_estado=?, fcsu_id=?, fcal_fecha_mod=DATE_SUB(NOW(), INTERVAL 6 HOUR), fcal_usuario_mod=? WHERE fcal_id=?;
                     `;
                     //--Actualizar información del almacén--//
                     mysqlConnection.query(query, [fcal_nombre, fcal_estado, fcsu_id, fcus_id, fcal_id], (err, rows)=>{
