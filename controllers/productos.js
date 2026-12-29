@@ -527,7 +527,7 @@ const controller = {
     },
     //--Información de todos los productos habilitados para select--//
     showslc: (req, res) => {
-		mysqlConnection.query("SELECT fcpr_id id, concat(fcpr_codigo,' - ',fcpr_nombre) nombre, concat(fcpr_codigo,' - ',fcpr_nombre, ' - ', IFNULL(fcpr_cod_barra,'')) nombrevt, fcpr_nombre producto, fcpr_codigo codigo, fcpr_precio_costo precio, fcpr_precio_venta preciov, fcpr_desc_linea dlinea, fcpr_pc_desc_linea pcdlinea, fcpr_icon icon, fcpr_pre_mayor preciomy, fcpr_multiprecio multip, fcun_id iduni, fcpr_stock stock FROM fc_productos Where fcpr_estado='Habilitado' ORDER BY fcpr_nombre;", (error, rows)=>{
+		mysqlConnection.query("SELECT fcpr_id id, concat(fcpr_codigo,' - ',fcpr_nombre) nombre, concat(fcpr_codigo,' - ',fcpr_nombre, ' - ', IFNULL(fcpr_cod_barra,'')) nombrevt, fcpr_nombre producto, fcpr_codigo codigo, fcpr_precio_costo precio, fcpr_precio_venta preciov, fcpr_desc_linea dlinea, fcpr_pc_desc_linea pcdlinea, fcpr_icon icon, fcpr_pre_mayor preciomy, fcpr_multiprecio multip, fcun_id iduni, fcpr_stock stock, fcpr_isv visv FROM fc_productos Where fcpr_estado='Habilitado' ORDER BY fcpr_nombre;", (error, rows)=>{
             if(error){
                 return res.status(500).send({
                     status: "Error",
