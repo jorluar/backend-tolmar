@@ -727,7 +727,7 @@ const controller = {
     //--Consultar tabla de precios por producto
     showprecp: (req, res) => { 
         let idprod = req.params.id;
-		mysqlConnection.query("select d.fcdp_id idtp, d.fcdp_valor valor, u.fcun_nombre unidad, d.fcdp_estado estado, d.fcdp_mayorista mayorista, d.fcdp_totuni totuni, u.fcun_id id from fc_det_precios d Inner Join fc_unidades_medida u On d.fcun_id=u.fcun_id where d.fcpr_id="+idprod+" order by u.fcun_nombre;", (error, rows)=>{
+		mysqlConnection.query("select d.fcdp_id idtp, d.fcdp_valor valor, u.fcun_nombre unidad, d.fcdp_estado estado, d.fcdp_mayorista mayorista, d.fcdp_totuni totuni, u.fcun_id id, p.fcpr_isv visv from fc_det_precios d Inner Join fc_unidades_medida u On d.fcun_id=u.fcun_id inner join fc_productos p on p.fcpr_id=d.fcpr_id where d.fcpr_id="+idprod+" order by u.fcun_nombre;", (error, rows)=>{
             if(error){
                 return res.status(500).send({
                     status: "Error",
