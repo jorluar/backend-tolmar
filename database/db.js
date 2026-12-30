@@ -49,7 +49,7 @@ module.exports = pool;
 
     host: 'altaria.proxy.rlwy.net',
     user: 'root',
-    password: '',
+    password: 'oZwrpbWMwOmqZWKLonBpzZxDcLyldoiC',
     database: 'railway',
     port: 43025
 
